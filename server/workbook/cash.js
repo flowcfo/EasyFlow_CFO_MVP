@@ -110,7 +110,9 @@ export function buildCash(v) {
 
   return {
     isSample: false,
-    empty: position.inBank === 0 && receivables === 0 && last12.operatingCash === 0 && plan.operatingCash === 0,
+    // Nothing entered yet: no sales in the last 12 months, no cash and no receivables. (A blank workbook still
+    // shows a small plan-year loss from the owner's wage, so cash produced is not a safe test.)
+    empty: num(r12('B5')) <= 0 && position.inBank === 0 && receivables === 0,
     businessName: text(as('B3')),
     closedThrough: excelDateToIso(r12('B2')),
     position,
