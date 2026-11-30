@@ -130,6 +130,27 @@ export async function ensureFolder(name) {
 }
 
 /**
+ * A workbook that is already in a client's folder, or null. Used so a second try at
+ * creating a client's workbook picks up the first copy instead of making another.
+ */
+export async function findWorkbookInFolder(folderName, fileName) {
+  const { driveId } = await getSiteAndDrive();
+  const folder = safeName(folderName);
+  const name = `${safeName(fileName)}.xlsx`;
+  try {
+    const item = await graph('GET', `/drives/${driveId}/root:/${encodeURIComponent(folder)}/${encodeURIComponent(name)}?$select=id,name,webUrl,parentReference`);
+    let folderUrl = null;
+    try {
+      folderUrl = (await graph('GET', `/drives/${driveId}/items/${item.parentReference.id}?$select=webUrl`)).webUrl;
+    } catch { /* the link to the folder is a nicety */ }
+    return { driveId, folderId: item.parentReference?.id || null, folderUrl, itemId: item.id, name: item.name, webUrl: item.webUrl };
+  } catch (err) {
+    if (err.status === 404) return null;
+    throw err;
+  }
+}
+
+/**
  * Copy the master template into a folder for one client.
  * Graph copies run asynchronously; we poll the monitor URL until it finishes.
  */
@@ -198,6 +219,35 @@ export async function readRange(driveId, itemId, sheet, address, sessionId) {
   return graph('GET', `${itemPath(driveId, itemId)}/worksheets(${encodeURIComponent(quoteSheet(sheet))})/range(address='${address}')?$select=address,values,text`, {
     headers: sessionId ? { 'workbook-session-id': sessionId } : {},
   });
+}
+
+/**
+ * Read several ranges of one workbook in a single round trip (Graph JSON batching).
+ * list: [{ key, sheet, address }]  ->  { key: values2D }
+ * If batching is refused, falls back to one request per range.
+ */
+export async function readRanges(driveId, itemId, list) {
+  const urlFor = (r) => `${itemPath(driveId, itemId)}/worksheets(${encodeURIComponent(quoteSheet(r.sheet))})/range(address='${r.address}')?$select=values`;
+  const out = {};
+  try {
+    const batch = await graph('POST', '/$batch', {
+      body: { requests: list.map((r, i) => ({ id: String(i), method: 'GET', url: urlFor(r) })) },
+    });
+    for (const resp of batch.responses || []) {
+      const r = list[Number(resp.id)];
+      if (resp.status !== 200) {
+        throw new GraphError(resp.body?.error?.message || `Reading ${r.sheet}!${r.address} failed (${resp.status})`, resp.status, resp.body?.error?.code);
+      }
+      out[r.key] = resp.body.values;
+    }
+    if (Object.keys(out).length === list.length) return out;
+  } catch (err) {
+    // A missing sheet or file is a real answer; only retry one by one for other failures.
+    if (err instanceof GraphError && (err.status === 404 || err.code === 'ItemNotFound')) throw err;
+  }
+  const results = await Promise.all(list.map((r) => readRange(driveId, itemId, r.sheet, r.address)));
+  list.forEach((r, i) => { out[r.key] = results[i].values; });
+  return out;
 }
 
 export async function deleteItem(driveId, itemId) {

@@ -18,6 +18,8 @@ import {
 import { parseExcelFile } from '../integrations/excel/parser.js';
 import { calculateWeeklyMetrics, calculateQTDSummary } from '../calculations/weeklyScorecard.js';
 import { supabaseAdmin } from '../db/supabase.js';
+import { ensureClientWorkbook, publicWorkbook } from '../workbook/clientWorkbooks.js';
+import { GraphError } from '../integrations/sharepoint/graph.js';
 
 const ALLOWED_UPLOAD_EXTS = new Set(['.xlsx', '.xls', '.csv']);
 
@@ -124,6 +126,27 @@ router.post('/clients/:id/invite-link', async (req, res, next) => {
     res.json(result);
   } catch (err) {
     if (err.status === 404) return res.status(404).json({ error: err.message });
+    next(err);
+  }
+});
+
+// Give a client their own copy of the Profit System workbook (or return the one they have).
+// Separate from the invite so a slow copy never holds up or fails the invite.
+router.post('/clients/:id/workbook', async (req, res, next) => {
+  try {
+    const { data: record } = await supabaseAdmin
+      .from('partner_clients')
+      .select('id, client_user_id, client_name, business_name')
+      .eq('id', req.params.id)
+      .eq('partner_id', req.partner.id)
+      .maybeSingle();
+    if (!record) return res.status(404).json({ error: 'Client not found' });
+    const { workbook, created } = await ensureClientWorkbook(req.partner.id, record);
+    res.json({ created, workbook: publicWorkbook(workbook) });
+  } catch (err) {
+    if (err instanceof GraphError) {
+      return res.status(err.status && err.status < 600 ? err.status : 500).json({ error: err.message, code: err.code });
+    }
     next(err);
   }
 });

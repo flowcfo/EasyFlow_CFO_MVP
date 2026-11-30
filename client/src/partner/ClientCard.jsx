@@ -8,6 +8,9 @@ export default function ClientCard({ client }) {
   const [invite, setInvite] = useState(null);
   const [inviteError, setInviteError] = useState('');
   const [loadingLink, setLoadingLink] = useState(false);
+  const [workbook, setWorkbook] = useState(client.workbook || null);
+  const [makingWorkbook, setMakingWorkbook] = useState(false);
+  const [workbookError, setWorkbookError] = useState('');
 
   const lastActivity = client.last_activity
     ? new Date(client.last_activity).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
@@ -25,6 +28,20 @@ export default function ClientCard({ client }) {
       setInviteError(err.message || 'Could not resend the invite.');
     } finally {
       setLoadingLink(false);
+    }
+  }
+
+  async function createWorkbook(e) {
+    e.stopPropagation();
+    setMakingWorkbook(true);
+    setWorkbookError('');
+    try {
+      const data = await api.post(`/partner/clients/${client.id}/workbook`, {});
+      setWorkbook(data.workbook);
+    } catch (err) {
+      setWorkbookError(err.message || 'Could not create the workbook.');
+    } finally {
+      setMakingWorkbook(false);
     }
   }
 
@@ -61,6 +78,28 @@ export default function ClientCard({ client }) {
             </button>
           )}
         </div>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm text-slate">
+          {workbook ? (
+            <>
+              <span>Workbook: <b className="text-navy">ready</b></span>
+              {workbook.web_url && (
+                <a href={workbook.web_url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}
+                  className="font-semibold text-cobalt hover:underline">
+                  Open in Excel
+                </a>
+              )}
+            </>
+          ) : (
+            <>
+              <span>Workbook: <b className="text-ember">not created</b></span>
+              <button type="button" onClick={createWorkbook} disabled={makingWorkbook}
+                className="font-semibold text-cobalt hover:underline disabled:opacity-50">
+                {makingWorkbook ? 'Creating...' : 'Create workbook'}
+              </button>
+            </>
+          )}
+        </div>
+        {workbookError && <p className="mt-2 text-sm text-ember">{workbookError}</p>}
         {inviteError && <p className="mt-2 text-sm text-ember">{inviteError}</p>}
       </div>
 

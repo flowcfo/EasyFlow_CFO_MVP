@@ -10,6 +10,8 @@ export default function InviteModal({ onClose, onInvited }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  // The client's workbook is created right after the invite: 'working' | 'ready' | an error message
+  const [workbook, setWorkbook] = useState(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -22,6 +24,13 @@ export default function InviteModal({ onClose, onInvited }) {
     try {
       const data = await api.post('/partner/clients/invite', form);
       setResult({ ...data, email: data.email || form.email.trim(), client_name: form.client_name.trim() });
+      if (data.client_record?.id) {
+        setWorkbook('working');
+        api.post(`/partner/clients/${data.client_record.id}/workbook`, {})
+          .then(() => setWorkbook('ready'))
+          .catch((err) => setWorkbook(err.message || 'The workbook could not be created.'))
+          .finally(() => onInvited?.());
+      }
       onInvited?.();
     } catch (err) {
       setError(err.message || 'Could not add this client.');
@@ -38,6 +47,13 @@ export default function InviteModal({ onClose, onInvited }) {
             <p className="eyebrow text-ember">Client added</p>
             <h2 className="mb-4 mt-1 font-heading text-xl font-bold">{result.client_name} is in your client list</h2>
             <InviteResult result={result} clientRecordId={result.client_record?.id} />
+            {workbook && (
+              <p className={`mt-4 rounded-[10px] px-4 py-3 text-sm ${workbook === 'working' || workbook === 'ready' ? 'bg-offwhite text-navy' : 'bg-cream text-ember ring-1 ring-inset ring-[#F6D9BF]'}`}>
+                {workbook === 'working' && 'Creating their Profit System workbook...'}
+                {workbook === 'ready' && 'Their Profit System workbook is ready in SharePoint.'}
+                {workbook !== 'working' && workbook !== 'ready' && `Their workbook was not created: ${workbook} You can create it from their card in the client list.`}
+              </p>
+            )}
             <button type="button" onClick={onClose} className="btn-ghost mt-6 w-full text-center">Done</button>
           </>
         ) : (

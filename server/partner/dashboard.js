@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '../db/supabase.js';
+import { getPartnerWorkbooks, publicWorkbook } from '../workbook/clientWorkbooks.js';
 
 export async function getPartnerDashboard(partnerId) {
   const { data: clients, error: clientsErr } = await supabaseAdmin
@@ -9,6 +10,7 @@ export async function getPartnerDashboard(partnerId) {
 
   if (clientsErr) throw clientsErr;
 
+  const workbooks = await getPartnerWorkbooks(partnerId);
   const clientCards = [];
   const tierDistribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   let totalScore = 0;
@@ -51,6 +53,7 @@ export async function getPartnerDashboard(partnerId) {
       current_streak: streak,
       last_activity: lastActivity,
       score_history: gameProgress?.score_history || [],
+      workbook: publicWorkbook(workbooks.get(client.client_user_id)),
     });
   }
 
