@@ -1,0 +1,126 @@
+/**
+ * Each client's own copy of the Profit System workbook (stage 3).
+ *
+ * The workbook lives on the EasyFlow Clients SharePoint site, one folder per client.
+ * The client_workbooks table remembers which file belongs to which client.
+ */
+import { supabaseAdmin } from '../db/supabase.js';
+import {
+  isConfigured, copyTemplateTo, findTemplate, findWorkbookInFolder, openSession, closeSession, writeRange, readRanges, GraphError,
+} from '../integrations/sharepoint/graph.js';
+import { GAME_PLAN_RANGES, buildGamePlan } from './gamePlan.js';
+
+/** The workbook row for a client, or null. Also null (not an error) if the table is not there yet. */
+export async function getClientWorkbook(clientUserId) {
+  const { data, error } = await supabaseAdmin
+    .from('client_workbooks')
+    .select('*')
+    .eq('client_user_id', clientUserId)
+    .maybeSingle();
+  if (error) return null;
+  return data || null;
+}
+
+/** Workbook rows for all of a partner's clients, keyed by client user id. */
+export async function getPartnerWorkbooks(partnerId) {
+  const { data, error } = await supabaseAdmin
+    .from('client_workbooks')
+    .select('client_user_id, web_url, folder_url, file_name, created_at, client_can_open')
+    .eq('partner_id', partnerId);
+  if (error) return new Map();
+  return new Map((data || []).map((w) => [w.client_user_id, w]));
+}
+
+/** What the CFO sees about a client's workbook. Never includes ids the browser does not need. */
+export function publicWorkbook(row) {
+  if (!row) return null;
+  return {
+    file_name: row.file_name,
+    web_url: row.web_url,
+    folder_url: row.folder_url,
+    created_at: row.created_at,
+    client_can_open: row.client_can_open,
+  };
+}
+
+/**
+ * Make sure this client has a workbook: if not, copy the template into the client's
+ * folder, put the business name on it, and remember the file. Safe to call twice.
+ * Returns { workbook, created }.
+ */
+export async function ensureClientWorkbook(partnerId, clientRecord) {
+  const existing = await getClientWorkbook(clientRecord.client_user_id);
+  if (existing) return { workbook: existing, created: false };
+
+  if (!isConfigured()) {
+    throw new GraphError('The Microsoft connection is not set up, so a workbook cannot be created yet.', 503, 'not_configured');
+  }
+
+  const business = (clientRecord.business_name || clientRecord.client_name || 'Client').trim();
+  const fileName = `${business} - Profit System`;
+  const template = await findTemplate();
+  // If an earlier try already made the copy (and then ran out of time), use that one.
+  const already = await findWorkbookInFolder(business, fileName);
+  const copy = already || await copyTemplateTo(business, fileName);
+
+  const { data, error } = await supabaseAdmin
+    .from('client_workbooks')
+    .insert({
+      client_user_id: clientRecord.client_user_id,
+      partner_id: partnerId,
+      drive_id: copy.driveId,
+      item_id: copy.itemId,
+      folder_id: copy.folderId,
+      file_name: copy.name,
+      web_url: copy.webUrl,
+      folder_url: copy.folderUrl,
+      template_name: template.name,
+      template_modified: template.lastModifiedDateTime || null,
+    })
+    .select()
+    .single();
+  if (error) {
+    throw new Error(`The workbook was copied to SharePoint (${copy.name}) but could not be saved to the client record: ${error.message}`);
+  }
+
+  // Last, put the business name on a new workbook. Not worth failing over: it can be typed in.
+  if (!already) {
+    let sessionId = null;
+    try {
+      sessionId = await openSession(copy.driveId, copy.itemId, { persist: true });
+      await writeRange(copy.driveId, copy.itemId, 'ASSUMPTIONS', 'B3', [[business]], sessionId);
+    } catch {
+      // leave the name for later
+    } finally {
+      await closeSession(copy.driveId, copy.itemId, sessionId);
+    }
+  }
+  return { workbook: data, created: !already };
+}
+
+/**
+ * The Game Plan for a client, read live from their workbook. If Excel cannot be
+ * reached, the last good read is returned and marked stale.
+ * Returns { linked: false } when the client has no workbook yet.
+ */
+export async function readClientGamePlan(clientUserId) {
+  const wb = await getClientWorkbook(clientUserId);
+  if (!wb) return { linked: false };
+
+  try {
+    const list = Object.entries(GAME_PLAN_RANGES).map(([key, r]) => ({ key, ...r }));
+    const values = await readRanges(wb.drive_id, wb.item_id, list);
+    const plan = buildGamePlan(values);
+    const readAt = new Date().toISOString();
+    await supabaseAdmin
+      .from('client_workbooks')
+      .update({ game_plan_cache: plan, game_plan_cached_at: readAt })
+      .eq('id', wb.id);
+    return { linked: true, stale: false, readAt, plan };
+  } catch (err) {
+    if (wb.game_plan_cache) {
+      return { linked: true, stale: true, readAt: wb.game_plan_cached_at, plan: wb.game_plan_cache, error: err.message };
+    }
+    throw err;
+  }
+}

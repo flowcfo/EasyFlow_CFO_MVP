@@ -1,19 +1,19 @@
 import { Router } from 'express';
 import { authGuard } from '../middleware/authGuard.js';
-import { partnerGuard, loadPartnerProfile } from '../middleware/partnerGuard.js';
+import { partnerGuard, loadPartnerProfile, partnerClientAccess } from '../middleware/partnerGuard.js';
 import {
   connectionStatus, copyTemplateTo, getSiteAndDrive, openSession, closeSession,
   writeRange, readRange, GraphError,
 } from '../integrations/sharepoint/graph.js';
+import { readClientGamePlan } from '../workbook/clientWorkbooks.js';
 
 /**
- * CFO-only checks for the SharePoint / Excel connection (stage 2).
- * Mounted at /workbook. Every route needs a signed-in partner.
+ * Workbook routes, mounted at /workbook.
+ *   - A signed-in client reads their own numbers (stage 3).
+ *   - The CFO reads a client's numbers and runs the connection checks (stage 2).
  */
 const router = Router();
 router.use(authGuard);
-router.use(partnerGuard);
-router.use(loadPartnerProfile);
 
 function sendGraphError(res, err, next) {
   if (err instanceof GraphError) {
@@ -22,8 +22,31 @@ function sendGraphError(res, err, next) {
   return next(err);
 }
 
+// The signed-in client's own Game Plan, read from their workbook.
+router.get('/game-plan', async (req, res, next) => {
+  try {
+    res.json(await readClientGamePlan(req.user.id));
+  } catch (err) {
+    sendGraphError(res, err, next);
+  }
+});
+
+// ---------------------------------------------------------------- CFO only below
+const cfo = Router();
+cfo.use(partnerGuard);
+cfo.use(loadPartnerProfile);
+
+// A client's Game Plan, for the CFO looking at that client.
+cfo.get('/client/:clientId/game-plan', partnerClientAccess, async (req, res, next) => {
+  try {
+    res.json(await readClientGamePlan(req.params.clientId));
+  } catch (err) {
+    sendGraphError(res, err, next);
+  }
+});
+
 // Can the portal sign in to Microsoft, see the EasyFlow Clients site and find the template?
-router.get('/status', async (_req, res, next) => {
+cfo.get('/status', async (_req, res, next) => {
   try {
     res.json(await connectionStatus());
   } catch (err) {
@@ -32,7 +55,7 @@ router.get('/status', async (_req, res, next) => {
 });
 
 // Proof step 1: copy the master template into _Connection Test (never touches the master).
-router.post('/test/copy', async (_req, res, next) => {
+cfo.post('/test/copy', async (_req, res, next) => {
   try {
     const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ').replace(':', '.');
     const copy = await copyTemplateTo('_Connection Test', `Connection test ${stamp}`);
@@ -45,7 +68,7 @@ router.post('/test/copy', async (_req, res, next) => {
 // Proof step 2: write two inputs into the test copy and read the recalculated answer.
 // ASSUMPTIONS!B22 = customer hourly rate, B23 = highest loaded employee rate,
 // B24 = price-to-labor ratio, a formula (=B22/B23) the workbook recalculates.
-router.post('/test/write-read', async (req, res, next) => {
+cfo.post('/test/write-read', async (req, res, next) => {
   const { itemId } = req.body || {};
   if (!itemId) return res.status(400).json({ error: 'itemId from the copy step is required' });
   let sessionId = null;
@@ -73,5 +96,7 @@ router.post('/test/write-read', async (req, res, next) => {
     if (driveId && sessionId) await closeSession(driveId, itemId, sessionId);
   }
 });
+
+router.use(cfo);
 
 export default router;

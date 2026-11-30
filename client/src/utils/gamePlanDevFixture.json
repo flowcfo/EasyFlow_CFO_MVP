@@ -1,0 +1,151 @@
+{
+ "isSample": false,
+ "empty": false,
+ "businessName": "Northfield Heating & Air (SAMPLE)",
+ "planStart": "2026-11-01",
+ "planEnd": "2027-10-01",
+ "closedThrough": "2026-10-01",
+ "targets": {
+  "revenue": {
+   "target": 5000000,
+   "current": 5000000
+  },
+  "pretaxProfit": {
+   "target": 350180.85731063085,
+   "current": 168000.0000000065,
+   "targetPct": 0.07003617146212616,
+   "currentPct": 0.033600000000001295
+  },
+  "ownerPay": {
+   "target": 137000,
+   "current": 0
+  },
+  "coreCapital": {
+   "target": 488666.6666666656,
+   "current": 158000,
+   "months": 2
+  }
+ },
+ "guardrails": [
+  {
+   "key": "lpr",
+   "name": "Labor",
+   "what": "Gross margin for every $1 of direct labor",
+   "current": 1.66,
+   "low": 1.84,
+   "high": null,
+   "scaleMin": 1,
+   "scaleMax": 3.5,
+   "note": "This year's plan. The profit floor needs 2.02×, the profit target 2.99×."
+  },
+  {
+   "key": "mpr",
+   "name": "Marketing",
+   "what": "Gross margin for every $1 of marketing",
+   "current": 36.5,
+   "low": 5,
+   "high": null,
+   "scaleMin": 0,
+   "scaleMax": 45
+  },
+  {
+   "key": "manpr",
+   "name": "Overhead",
+   "what": "Contribution margin for every $1 of management pay",
+   "current": 2.06,
+   "low": 1,
+   "high": null,
+   "scaleMin": 0,
+   "scaleMax": 3
+  }
+ ],
+ "months": [
+  {
+   "month": "2026-11-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2026-12-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-01-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-02-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-03-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-04-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-05-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-06-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-07-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-08-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-09-01",
+   "target": 416666.6666666665,
+   "actual": null
+  },
+  {
+   "month": "2027-10-01",
+   "target": 416666.6666666665,
+   "actual": null
+  }
+ ],
+ "gaps": [
+  {
+   "key": "profit",
+   "label": "Profit gap",
+   "note": "Biggest leak: Direct Labor / Pricing.",
+   "amount": 182180.85731062436
+  },
+  {
+   "key": "revenue",
+   "label": "Revenue gap",
+   "note": "Close with price, mix or volume.",
+   "amount": 0
+  },
+  {
+   "key": "pay",
+   "label": "Your pay gap",
+   "note": "Paid from what is left after tax, debt and the cash cushion.",
+   "amount": 137000
+  },
+  {
+   "key": "cash",
+   "label": "Cash cushion gap",
+   "note": "Funded before any raise or distribution.",
+   "amount": 330666.6666666656
+  }
+ ],
+ "paceNotSet": false
+}

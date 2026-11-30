@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { SAMPLE_GAME_PLAN } from '../utils/gamePlanSample.js';
+import { useGamePlan } from '../hooks/useGamePlan.js';
 import { WorkbookIcon } from '../components/Icons.jsx';
 
 // ---------- formatting ----------
@@ -15,6 +15,13 @@ const monthLabel = (iso, opts = { month: 'short' }) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', opts);
 const monthYear = (iso) => monthLabel(iso, { month: 'short', year: 'numeric' });
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
+// Share of a target reached. A target of zero (nothing set yet) reads as 0, never as an error.
+const share = (current, target) => (target > 0 ? Math.max(0, current / target) : 0);
+const NOTICES = {
+  'not-linked': ['Sample numbers.', 'Your own game plan shows here once your Profit System workbook is connected.'],
+  empty: ['Sample numbers.', 'Your workbook is set up. Your own game plan shows here once your numbers are in it.'],
+  unreachable: ['Sample numbers.', 'Your workbook could not be reached just now. Try again in a minute.'],
+};
 
 // ---------- pieces ----------
 function SectionHead({ title, note }) {
@@ -76,6 +83,7 @@ function Guardrail({ g }) {
         onTarget ? 'bg-pale text-ink' : 'bg-cream text-ember ring-1 ring-inset ring-[#F6D9BF]'}`}>
         {onTarget ? 'On target' : 'Below target'}
       </span>
+      {g.note && <p className="mt-3 text-sm text-slate">{g.note}</p>}
     </article>
   );
 }
@@ -116,19 +124,34 @@ function MonthChart({ months, closedThrough }) {
 export default function GamePlan() {
   const { clientId } = useParams();
   const base = clientId ? `/partner/client/${clientId}` : '/app';
-  const plan = SAMPLE_GAME_PLAN; // Stage 3: read from the client's workbook instead.
+  const { plan, loading, notice, readAt } = useGamePlan(clientId);
   const { revenue, pretaxProfit, ownerPay, coreCapital } = plan.targets;
 
   const lastClosed = [...plan.months].reverse().find((m) => m.actual != null);
   const missedBy = lastClosed ? lastClosed.target - lastClosed.actual : 0;
   const nextMonth = plan.months.find((m) => m.month > plan.closedThrough);
 
+  if (loading) {
+    return (
+      <div className="flex items-center gap-3 rounded-2xl bg-white p-6 text-slate shadow-card" role="status">
+        <WorkbookIcon className="h-5 w-5 flex-none text-cobalt" />
+        Reading your numbers from your workbook...
+      </div>
+    );
+  }
+
   return (
     <div>
-      {plan.isSample && (
+      {NOTICES[notice] && (
         <div className="mb-6 flex items-start gap-3 rounded-xl bg-cream px-4 py-3 text-[15px] text-navy ring-1 ring-inset ring-[#F3E3D0]">
           <WorkbookIcon className="mt-0.5 h-5 w-5 flex-none text-ember" />
-          <p><b>Sample numbers.</b> Your own game plan shows here once your Profit System workbook is connected.</p>
+          <p><b>{NOTICES[notice][0]}</b> {NOTICES[notice][1]}</p>
+        </div>
+      )}
+      {notice === 'stale' && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl bg-cream px-4 py-3 text-[15px] text-navy ring-1 ring-inset ring-[#F3E3D0]">
+          <WorkbookIcon className="mt-0.5 h-5 w-5 flex-none text-ember" />
+          <p><b>These are your last saved numbers.</b> Your workbook could not be reached just now.</p>
         </div>
       )}
 
@@ -162,21 +185,21 @@ export default function GamePlan() {
       <SectionHead title="The four targets" note="Last 12 months compared with the plan" />
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <TargetCard label="Revenue" big={short(revenue.target)} sub="Target for the year"
-          progress={revenue.current / revenue.target}
+          progress={share(revenue.current, revenue.target)}
           footLeft={<>Last 12 months <b className="text-navy">{short(revenue.current)}</b></>}
-          footRight={pct(revenue.current / revenue.target)} />
+          footRight={pct(share(revenue.current, revenue.target))} />
         <TargetCard isKey label="Pretax profit" big={short(pretaxProfit.target)} sub={`${pct(pretaxProfit.targetPct)} of revenue`}
-          progress={pretaxProfit.current / pretaxProfit.target}
+          progress={share(pretaxProfit.current, pretaxProfit.target)}
           footLeft={<>Last 12 months <b className="text-navy">{short(pretaxProfit.current)} ({pct(pretaxProfit.currentPct, 1)})</b></>}
-          footRight={pct(pretaxProfit.current / pretaxProfit.target)} />
+          footRight={pct(share(pretaxProfit.current, pretaxProfit.target))} />
         <TargetCard label="Your pay" big={short(ownerPay.target)} sub="Market wage, both hats"
-          progress={ownerPay.current / ownerPay.target}
+          progress={share(ownerPay.current, ownerPay.target)}
           footLeft={<>Paying now <b className="text-navy">{short(ownerPay.current)}</b></>}
-          footRight={pct(ownerPay.current / ownerPay.target)} />
+          footRight={pct(share(ownerPay.current, ownerPay.target))} />
         <TargetCard label="Cash cushion" big={short(coreCapital.target)} sub={`${coreCapital.months} months of operating costs`}
-          progress={coreCapital.current / coreCapital.target}
+          progress={share(coreCapital.current, coreCapital.target)}
           footLeft={<>In the bank <b className="text-navy">{short(coreCapital.current)}</b></>}
-          footRight={pct(coreCapital.current / coreCapital.target)} />
+          footRight={pct(share(coreCapital.current, coreCapital.target))} />
       </section>
 
       {/* Guardrails */}
@@ -228,7 +251,9 @@ export default function GamePlan() {
 
       <p className="mb-2 mt-8 flex items-center gap-2 text-sm text-slate">
         <WorkbookIcon className="h-4 w-4" />
-        {plan.isSample ? 'Sample numbers' : 'From your Profit System workbook'}
+        {plan.isSample
+          ? 'Sample numbers'
+          : `From your Profit System workbook${readAt ? `, read ${new Date(readAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : ''}`}
       </p>
     </div>
   );
