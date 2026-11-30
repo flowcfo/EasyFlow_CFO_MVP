@@ -89,3 +89,13 @@ test('a brand-new workbook reads as empty, not as an error', () => {
   assert.equal(cash.roadmap.last12.months.length, 0);
   assert.equal(cash.position.usable, 0);
 });
+
+test('a workbook with nothing entered but an owner wage in the plan still reads as empty', () => {
+  // A new copy of the template shows a plan-year loss equal to the owner's wage. That is not client data.
+  const fresh = JSON.parse(JSON.stringify(ranges));
+  fresh.rolling[3][0] = 0;                 // ROLLING_12 B5: no revenue in the last 12 months
+  fresh.balance[18][0] = 0;                // BALANCE_SHEET B22: nothing in the bank
+  fresh.paid[1][0] = 0;                    // GET_PAID_FASTER B8: no receivables
+  assert.equal(buildCash(fresh).empty, true);
+  assert.equal(buildCash(ranges).empty, false);
+});
