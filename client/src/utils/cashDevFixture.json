@@ -1,0 +1,198 @@
+{
+ "isSample": false,
+ "empty": false,
+ "businessName": "Northfield Heating & Air (SAMPLE)",
+ "closedThrough": "2026-10-01",
+ "position": {
+  "asOf": "2026-10-01",
+  "inBank": 418000,
+  "lineOfCredit": 80000,
+  "customerDeposits": 180000,
+  "usable": 158000,
+  "target": 488666.6666666656,
+  "gap": 330666.6666666656,
+  "targetMonths": 2,
+  "monthsCovered": 0.6466575716234666,
+  "monthlyOperatingCost": 244333.3333333328,
+  "status": "Underfunded"
+ },
+ "roadmap": {
+  "last12": {
+   "months": [
+    {
+     "month": "2025-11-01",
+     "operatingCash": 2334.3333333334886
+    },
+    {
+     "month": "2025-12-01",
+     "operatingCash": 19158.333333333605
+    },
+    {
+     "month": "2026-01-01",
+     "operatingCash": 24289.33333333413
+    },
+    {
+     "month": "2026-02-01",
+     "operatingCash": -5005.666666666279
+    },
+    {
+     "month": "2026-03-01",
+     "operatingCash": -34550.66666666628
+    },
+    {
+     "month": "2026-04-01",
+     "operatingCash": -22114.66666666628
+    },
+    {
+     "month": "2026-05-01",
+     "operatingCash": 7838.333333334245
+    },
+    {
+     "month": "2026-06-01",
+     "operatingCash": 42086.33333333349
+    },
+    {
+     "month": "2026-07-01",
+     "operatingCash": 69039.33333333419
+    },
+    {
+     "month": "2026-08-01",
+     "operatingCash": 59089.33333333413
+    },
+    {
+     "month": "2026-09-01",
+     "operatingCash": 16459.333333334187
+    },
+    {
+     "month": "2026-10-01",
+     "operatingCash": -10623.666666666279
+    }
+   ],
+   "operatingCash": 168000.00000000652,
+   "tax": 127490.13333333541,
+   "debt": 0,
+   "cushion": 51133.53333333721,
+   "distributions": 0,
+   "holeLeft": 10623.666666666279,
+   "ownerDrawsTaken": 250000
+  },
+  "plan": {
+   "months": [
+    {
+     "month": "2026-11-01",
+     "operatingCash": 16802.41667171812
+    },
+    {
+     "month": "2026-12-01",
+     "operatingCash": 34218.97747344809
+    },
+    {
+     "month": "2027-01-01",
+     "operatingCash": 39660.8901428699
+    },
+    {
+     "month": "2027-02-01",
+     "operatingCash": 9615.853148354043
+    },
+    {
+     "month": "2027-03-01",
+     "operatingCash": -20463.298213415663
+    },
+    {
+     "month": "2027-04-01",
+     "operatingCash": -7998.055700203753
+    },
+    {
+     "month": "2027-05-01",
+     "operatingCash": 22858.493357411877
+    },
+    {
+     "month": "2027-06-01",
+     "operatingCash": 58291.61496087094
+    },
+    {
+     "month": "2027-07-01",
+     "operatingCash": 86148.23946962983
+    },
+    {
+     "month": "2027-08-01",
+     "operatingCash": 75664.06621927983
+    },
+    {
+     "month": "2027-09-01",
+     "operatingCash": 31654.775375175755
+    },
+    {
+     "month": "2027-10-01",
+     "operatingCash": 3726.8844054921065
+    }
+   ],
+   "operatingCash": 350180.8573106313,
+   "tax": 192650.28755889804,
+   "debt": 0,
+   "cushion": 105454.50850726807,
+   "distributions": 41452.39457779874,
+   "holeLeft": 0
+  },
+  "ownerMarketWage": 137000,
+  "ownerPayOnBooks": 0,
+  "taxReserveSet": true
+ },
+ "gettingPaid": {
+  "receivables": 337000,
+  "termsDays": 30,
+  "agingEntered": true,
+  "buckets": [
+   {
+    "label": "Current (0 to 30 days)",
+    "amount": 160000,
+    "share": 0.47477744807121663
+   },
+   {
+    "label": "31 to 60 days",
+    "amount": 111000,
+    "share": 0.3293768545994065
+   },
+   {
+    "label": "61 to 90 days",
+    "amount": 65000,
+    "share": 0.19287833827893175
+   },
+   {
+    "label": "Over 90 days",
+    "amount": 1000,
+    "share": 0.002967359050445104
+   }
+  ],
+  "overdue": 177000,
+  "overdueShare": 0.5252225519287834,
+  "overdueStatus": "Problem",
+  "daysToCollect": 24.601,
+  "targetDays": 30,
+  "daysStatus": "On Target",
+  "faster": [
+   {
+    "days": 5,
+    "cashFreed": 68493.1506849315
+   },
+   {
+    "days": 10,
+    "cashFreed": 136986.301369863
+   },
+   {
+    "days": 15,
+    "cashFreed": 205479.45205479453
+   }
+  ],
+  "flags": 2,
+  "priorityAction": "Resolve every 90+ day balance this month: collect, settle, or write off."
+ },
+ "debt": {
+  "lineOfCredit": 80000,
+  "securedDebt": 160000,
+  "loansListed": 0,
+  "paymentsPerYear": 0,
+  "coverage": null,
+  "coverageStatus": ""
+ }
+}
