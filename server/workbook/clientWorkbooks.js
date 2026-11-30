@@ -9,6 +9,7 @@ import {
   isConfigured, copyTemplateTo, findTemplate, findWorkbookInFolder, openSession, closeSession, writeRange, readRanges, GraphError,
 } from '../integrations/sharepoint/graph.js';
 import { GAME_PLAN_RANGES, buildGamePlan } from './gamePlan.js';
+import { CASH_RANGES, buildCash } from './cash.js';
 
 /** The workbook row for a client, or null. Also null (not an error) if the table is not there yet. */
 export async function getClientWorkbook(clientUserId) {
@@ -99,28 +100,46 @@ export async function ensureClientWorkbook(partnerId, clientRecord) {
 }
 
 /**
- * The Game Plan for a client, read live from their workbook. If Excel cannot be
- * reached, the last good read is returned and marked stale.
+ * The screens that read a client's workbook. Each has the ranges it needs and a pure
+ * function that turns those cells into what the screen shows.
+ */
+const SCREENS = {
+  'game-plan': { ranges: GAME_PLAN_RANGES, build: buildGamePlan },
+  cash: { ranges: CASH_RANGES, build: buildCash },
+};
+export const SCREEN_NAMES = Object.keys(SCREENS);
+
+/**
+ * One screen for a client, read live from their workbook. If Excel cannot be reached,
+ * the last good read is returned and marked stale.
  * Returns { linked: false } when the client has no workbook yet.
  */
-export async function readClientGamePlan(clientUserId) {
+export async function readClientScreen(clientUserId, screen) {
+  const def = SCREENS[screen];
+  if (!def) throw Object.assign(new Error('Unknown screen'), { status: 404 });
   const wb = await getClientWorkbook(clientUserId);
   if (!wb) return { linked: false };
 
+  const saved = wb.screen_cache?.[screen]
+    || (screen === 'game-plan' && wb.game_plan_cache ? { plan: wb.game_plan_cache, readAt: wb.game_plan_cached_at } : null);
   try {
-    const list = Object.entries(GAME_PLAN_RANGES).map(([key, r]) => ({ key, ...r }));
+    const list = Object.entries(def.ranges).map(([key, r]) => ({ key, ...r }));
     const values = await readRanges(wb.drive_id, wb.item_id, list);
-    const plan = buildGamePlan(values);
+    const plan = def.build(values);
     const readAt = new Date().toISOString();
-    await supabaseAdmin
+    // Saving the last good read is a convenience: never fail the screen over it.
+    const { error } = await supabaseAdmin
       .from('client_workbooks')
-      .update({ game_plan_cache: plan, game_plan_cached_at: readAt })
+      .update({ screen_cache: { ...(wb.screen_cache || {}), [screen]: { plan, readAt } } })
       .eq('id', wb.id);
+    if (error && screen === 'game-plan') {
+      await supabaseAdmin.from('client_workbooks').update({ game_plan_cache: plan, game_plan_cached_at: readAt }).eq('id', wb.id);
+    }
     return { linked: true, stale: false, readAt, plan };
   } catch (err) {
-    if (wb.game_plan_cache) {
-      return { linked: true, stale: true, readAt: wb.game_plan_cached_at, plan: wb.game_plan_cache, error: err.message };
-    }
+    if (saved) return { linked: true, stale: true, readAt: saved.readAt, plan: saved.plan, error: err.message };
     throw err;
   }
 }
+
+export const readClientGamePlan = (clientUserId) => readClientScreen(clientUserId, 'game-plan');

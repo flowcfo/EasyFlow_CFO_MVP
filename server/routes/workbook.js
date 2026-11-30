@@ -5,7 +5,7 @@ import {
   connectionStatus, copyTemplateTo, getSiteAndDrive, openSession, closeSession,
   writeRange, readRange, GraphError,
 } from '../integrations/sharepoint/graph.js';
-import { readClientGamePlan } from '../workbook/clientWorkbooks.js';
+import { readClientScreen, SCREEN_NAMES } from '../workbook/clientWorkbooks.js';
 
 /**
  * Workbook routes, mounted at /workbook.
@@ -22,28 +22,32 @@ function sendGraphError(res, err, next) {
   return next(err);
 }
 
-// The signed-in client's own Game Plan, read from their workbook.
-router.get('/game-plan', async (req, res, next) => {
-  try {
-    res.json(await readClientGamePlan(req.user.id));
-  } catch (err) {
-    sendGraphError(res, err, next);
-  }
-});
+// The signed-in client's own screens (Game Plan, Cash), read from their workbook.
+for (const screen of SCREEN_NAMES) {
+  router.get(`/${screen}`, async (req, res, next) => {
+    try {
+      res.json(await readClientScreen(req.user.id, screen));
+    } catch (err) {
+      sendGraphError(res, err, next);
+    }
+  });
+}
 
 // ---------------------------------------------------------------- CFO only below
 const cfo = Router();
 cfo.use(partnerGuard);
 cfo.use(loadPartnerProfile);
 
-// A client's Game Plan, for the CFO looking at that client.
-cfo.get('/client/:clientId/game-plan', partnerClientAccess, async (req, res, next) => {
-  try {
-    res.json(await readClientGamePlan(req.params.clientId));
-  } catch (err) {
-    sendGraphError(res, err, next);
-  }
-});
+// A client's screens, for the CFO looking at that client.
+for (const screen of SCREEN_NAMES) {
+  cfo.get(`/client/:clientId/${screen}`, partnerClientAccess, async (req, res, next) => {
+    try {
+      res.json(await readClientScreen(req.params.clientId, screen));
+    } catch (err) {
+      sendGraphError(res, err, next);
+    }
+  });
+}
 
 // Can the portal sign in to Microsoft, see the EasyFlow Clients site and find the template?
 cfo.get('/status', async (_req, res, next) => {

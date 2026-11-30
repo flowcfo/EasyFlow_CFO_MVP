@@ -26,7 +26,8 @@ import ActionPlan from './screens/ActionPlan.jsx';
 import IntegrationHub from './screens/IntegrationHub.jsx';
 import GamePlan from './screens/GamePlan.jsx';
 import ToolsHub from './screens/ToolsHub.jsx';
-import { CashSection, TargetVsActualSection } from './screens/ComingWithWorkbook.jsx';
+import { TargetVsActualSection } from './screens/ComingWithWorkbook.jsx';
+import Cash from './screens/Cash.jsx';
 
 import PartnerDashboard from './partner/PartnerDashboard.jsx';
 import WhiteLabelSettings from './partner/WhiteLabelSettings.jsx';
@@ -73,7 +74,7 @@ export default function App() {
           <Route index element={<Navigate to="game-plan" replace />} />
           {/* The six client sections (menu order): Game Plan, Cash, Tools, Home, Target vs. Actual, Enter this month */}
           <Route path="game-plan" element={<GamePlan />} />
-          <Route path="cash" element={<CashSection />} />
+          <Route path="cash" element={<Cash />} />
           <Route path="tools" element={<ToolsHub />} />
           <Route path="target-vs-actual" element={<TargetVsActualSection />} />
           {/* Free tier: Screens 1-3 */}
@@ -111,7 +112,7 @@ export default function App() {
           <Route path="client/:clientId" element={<PartnerRoute><ClientWorkbench /></PartnerRoute>}>
             <Route index element={<Navigate to="game-plan" replace />} />
             <Route path="game-plan" element={<GamePlan />} />
-            <Route path="cash" element={<CashSection />} />
+            <Route path="cash" element={<Cash />} />
             <Route path="tools" element={<ToolsHub />} />
             <Route path="target-vs-actual" element={<TargetVsActualSection />} />
             <Route path="input" element={<InputEngine />} />

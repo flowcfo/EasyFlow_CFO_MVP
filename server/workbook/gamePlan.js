@@ -8,6 +8,10 @@
  * tested without Microsoft Graph.
  */
 
+import { num, text, excelDateToIso, cellAt } from './cells.js';
+
+export { excelDateToIso };
+
 /** The ranges the screen needs. Keys are used in the values object passed to buildGamePlan. */
 export const GAME_PLAN_RANGES = {
   assumptions: { sheet: 'ASSUMPTIONS', address: 'B3:B37' },     // B3 business name, B37 cash reserve months
@@ -16,28 +20,6 @@ export const GAME_PLAN_RANGES = {
   input: { sheet: 'INPUT', address: 'B3:AW10' },                // row 3 months, row 10 revenue
   path: { sheet: 'PROFIT_TARGET', address: 'B53:C57' },         // labor ratio for floor / target, pace note
 };
-
-const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
-const text = (v) => (v == null ? '' : String(v).trim());
-
-/** Excel serial date -> 'YYYY-MM-DD' (or null). Graph returns dates as serial numbers in `values`. */
-export function excelDateToIso(serial) {
-  if (typeof serial !== 'number' || !Number.isFinite(serial) || serial < 20000 || serial > 80000) return null;
-  const ms = Math.round((serial - 25569) * 86400 * 1000);
-  return new Date(ms).toISOString().slice(0, 10);
-}
-
-/** Cell from a range's 2D values, by its real address (e.g. 'B10') and the range's top-left cell. */
-function cellAt(values, topLeft, address) {
-  const split = (a) => {
-    const m = /^([A-Z]+)(\d+)$/.exec(a);
-    const col = [...m[1]].reduce((n, ch) => n * 26 + (ch.charCodeAt(0) - 64), 0);
-    return [Number(m[2]), col];
-  };
-  const [r0, c0] = split(topLeft);
-  const [r, c] = split(address);
-  return values?.[r - r0]?.[c - c0];
-}
 
 const round2 = (x) => Math.round(x * 100) / 100;
 const round1 = (x) => Math.round(x * 10) / 10;
