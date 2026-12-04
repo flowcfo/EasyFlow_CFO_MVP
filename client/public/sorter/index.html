@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P&amp;L sorter | EasyFlow CFO</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;1,800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E1B2E;--deep:#0A2463;--cobalt:#1456D6;--cream:#FFF7EE;--off:#F5F3F0;--slate:#5B6577;--stone:#8A8278;--pale:#DCEBFF;--ember:#9A3412;--line:rgba(138,130,120,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--off);color:var(--ink);font:400 17px/26px "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;margin:0}
+h1{font-size:30px;line-height:38px;font-weight:800}
+h2{font-size:22px;line-height:30px;font-weight:700}
+h3{font-size:17px;line-height:24px;font-weight:600}
+p{margin:0}
+header{background:#fff;box-shadow:0 1px 0 rgba(10,36,99,.08);padding:12px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header img{height:60px;width:auto;display:block}
+header span{font:600 17px/24px Montserrat,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:32px 24px 80px}
+.lead{color:var(--slate);margin-top:8px;max-width:70ch}
+.card{background:#fff;border-radius:16px;box-shadow:0 18px 40px -24px rgba(10,36,99,.45);padding:24px;margin-top:24px}
+.grid{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+label{display:block;font-weight:600;font-size:16px}
+label small,.small{display:block;font-weight:400;font-size:15px;line-height:21px;color:var(--slate)}
+input[type=text],input[type=number],select{font:inherit;color:inherit;background:#fff;border:1px solid var(--stone);border-radius:10px;padding:8px 10px;width:100%;margin-top:6px}
+input[type=file]{font:inherit;font-size:15px;margin-top:8px;max-width:100%}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.flame{border:0;border-radius:999px;color:#fff;font-weight:700;font-size:17px;padding:12px 26px;background:linear-gradient(135deg,#C03B00 0%,#DE4A00 50%,#F26A10 100%);box-shadow:0 10px 22px -12px rgba(240,80,1,.75)}
+.flame:disabled{background:var(--stone);box-shadow:none;cursor:not-allowed}
+.plain{border:1px solid var(--cobalt);background:#fff;color:var(--cobalt);border-radius:999px;font-weight:600;padding:8px 18px}
+.link{border:0;background:none;color:var(--cobalt);font-weight:600;padding:4px 0;text-decoration:underline}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.note{border-radius:10px;padding:12px 16px;margin-top:16px;background:var(--cream);color:var(--ember);font-weight:500}
+.note.good{background:var(--pale);color:var(--deep)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:16px}
+.nums div{background:var(--off);border-radius:10px;padding:14px 16px}
+.nums b{display:block;font:700 24px/32px Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.item{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:8px 24px;align-items:start}
+.item:first-of-type{margin-top:12px}
+.item .amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:14px;line-height:20px;font-weight:600;border-radius:8px;padding:1px 8px;background:var(--cream);color:var(--ember);margin-left:6px}
+.tag.done{background:var(--pale);color:var(--deep)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1px solid var(--stone);background:#fff;color:var(--ink);border-radius:999px;padding:5px 14px;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:600}
+.mini{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:16px}
+.mini input{width:84px;margin:0;padding:5px 8px}.mini input.money{width:130px}.mini select{width:auto;max-width:100%;margin:0;padding:5px 8px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:600;color:var(--cobalt)}
+.wide{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:230px}
+thead th{font-weight:600;color:var(--slate);border-bottom:1px solid var(--stone)}
+tr.t td{font-weight:700;border-top:1px solid var(--line)}tr.big td{font-weight:700;background:var(--pale)}
+[hidden]{display:none!important}
+.inside>header,.inside h1,.inside .lead,.inside #demo{display:none}.inside main{padding-top:0}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr)}main{padding:24px 16px 60px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<header><img src="logo.png" alt="EasyFlow CFO"><span>P&amp;L sorter</span></header>
+<main>
+  <h1>Sort the books into the EasyFlow P&amp;L</h1>
+  <p class="lead">Add a detailed income statement. The books are never changed, and the files stay on this computer.</p>
+
+  <section class="card">
+    <h2>1. The company</h2>
+    <div class="grid">
+      <label>Detailed income statement<small>In QuickBooks: Profit and Loss Detail, as Excel or CSV. The last 12 months are used.</small><input type="file" id="fPnl" accept=".xlsx,.xls,.csv"></label>
+    </div>
+    <details id="second"><summary>Only have a P&amp;L by month?</summary>
+      <p class="small" style="margin-top:8px">Add it above, then add the vendor detail here so software can be sorted tool by tool. In QuickBooks: Transaction Detail by Account.</p>
+      <input type="file" id="fDet" aria-label="Vendor detail" accept=".xlsx,.xls,.csv">
+    </details>
+    <div class="grid">
+      <label>Company name<small>Choices are remembered under this name.</small><input type="text" id="co" autocomplete="off"></label>
+      <label>Kind of company<small>Some tools are client work only in some trades.</small>
+        <select id="type"><option value="">Pick one</option><option value="tech">Software, AI or IT</option><option value="agency">Marketing agency</option><option value="trades">Trades or field service</option><option value="services">Other professional services</option><option value="other">Something else</option></select></label>
+      <label>People doing client work<small>Everyone with a company email.</small><input type="number" id="pd" min="0" step="1" inputmode="numeric"></label>
+      <label>People in management and office<small>Count the owner here.</small><input type="number" id="po" min="0" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="plain" id="demo">Open the practice company</button><span class="small" id="files" role="status"></span></div>
+    <div class="note" id="err" role="alert" hidden></div>
+  </section>
+
+  <div id="out" hidden>
+    <section class="card"><h2>2. Software</h2><p class="small">Client work is a direct cost. Running the company is management. Shared tools split by the number of people with a license.</p><div id="soft"></div></section>
+    <section class="card"><h2>3. Everything else</h2><div id="acct"></div></section>
+    <section class="card"><h2>4. The EasyFlow P&amp;L</h2><div id="pnl"></div></section>
+  </div>
+</main>
+<script src="xlsx.full.min.js"></script>
+<script src="software-list.js"></script>
+<script src="engine.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
