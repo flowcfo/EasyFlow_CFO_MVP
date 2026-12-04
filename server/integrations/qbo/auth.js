@@ -18,7 +18,7 @@ export async function handleCallback({ code, realmId }, userId) {
     .upsert({
       user_id: userId,
       provider: 'qbo',
-      realm_id: realmId,
+      realm_id: lock(realmId),
       access_token: lock(token.access_token),
       refresh_token: lock(token.refresh_token),
       token_expires_at: new Date(Date.now() + token.expires_in * 1000).toISOString(),
@@ -51,5 +51,5 @@ export async function getIntegrationStatus(userId) {
     .select('realm_id, last_pulled_at, pull_status')
     .eq('user_id', userId).eq('provider', 'qbo').maybeSingle();
   if (!data || isDemo(data)) return { connected: false };
-  return { connected: true, ...data };
+  return { connected: true, last_pulled_at: data.last_pulled_at, pull_status: data.pull_status };
 }

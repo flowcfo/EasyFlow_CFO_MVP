@@ -89,7 +89,8 @@ router.get('/qbo/callback', async (req, res, next) => {
   try {
     const userId = await consumeOAuthNonce(req.query.state, 'qbo');
     await qboCallback({ code: req.query.code, realmId: req.query.realmId }, userId);
-    res.redirect(`${portal}/quickbooks-connected.html`);
+    // Without something after the ?, Netlify copies Intuit's one-time code onto the page's address.
+    res.redirect(`${portal}/quickbooks-connected.html?done=1`);
   } catch (err) {
     console.warn('QuickBooks connection failed:', err.message);
     res.redirect(`${portal}/quickbooks-connected.html?failed=1`);

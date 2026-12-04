@@ -28,6 +28,9 @@ export const unlock = (stored) => {
   return typeof t === 'string' ? t : '';
 };
 
+// Intuit wants its company number (realm id) locked too. Connections made before Dec 4, 2026 have it as plain digits.
+export const unlockRealm = (stored) => (/^\d+$/.test(String(stored || '')) ? String(stored) : unlock(stored));
+
 export function authorizeUrl(state) {
   return `${AUTHORIZE}?${new URLSearchParams({
     client_id: process.env.INTUIT_CLIENT_ID,
