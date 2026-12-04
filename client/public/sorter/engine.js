@@ -239,6 +239,11 @@
   /* ---------- straight from QuickBooks (the same report, as data) ----------
      reports = Profit and Loss Detail in date order, a few months each. monthly = Profit and Loss by month, used only to check the entries. */
   function qbCells(row, part) { return ((row[part] && row[part].ColData) || []).map(function (c) { return c.value; }); }
+  /* the real service names its columns in MetaData, Intuit's written samples use ColType */
+  function qbKey(col) {
+    var m = (col.MetaData || []).find(function (x) { return x.Name === 'ColKey'; });
+    return (m && m.Value) || col.ColType;
+  }
   function qbMonthly(report) {
     var cols = ((report.Columns || {}).Column || []), out = {}, found = false;
     (function walk(list) {
@@ -262,6 +267,8 @@
     function add(list, into) {
       (list || []).forEach(function (r) {
         if (r.ColData) { into.data.push(r.ColData.map(function (c) { return c.value; })); return; }
+        /* an account with accounts inside it keeps its own entries in a group with no name */
+        if (!text(qbCells(r, 'Header')[0]) && r.Rows && r.Rows.Row && r.Rows.Row.length) { add(r.Rows.Row, into); return; }
         var head = text(qbCells(r, 'Header')[0]), end = qbCells(r, 'Summary'), name = head || text(end[0]), id = r.Header && r.Header.ColData && r.Header.ColData[0].id;
         if (!name) return;
         var k = (head ? 'h|' : 's|') + (id || name), box = into.kids.find(function (x) { return x.k === k; });
@@ -271,7 +278,7 @@
       });
     }
     reports.forEach(function (r) {
-      var c = ((r.Columns || {}).Column || []).map(function (x) { return x.ColType; });
+      var c = ((r.Columns || {}).Column || []).map(qbKey);
       if (!r.Rows || !r.Rows.Row) return;
       if (cols && c.join() !== cols.join()) throw new Error('QuickBooks sent the months in different layouts.');
       cols = c; add(r.Rows.Row, top);
@@ -353,11 +360,12 @@
     }
     if (/insurance/i.test(n)) return go('insurance', true, 'Insurance');
     if (/freight|shipping|delivery/i.test(n)) return go(cogs ? 'freight' : 'opexOther', cogs, cogs ? 'Freight on materials' : 'Shipping. Check if it is for client jobs');
-    if (/legal|accounting|professional|bookkeep|consulting fee|attorney/i.test(n)) return go('prof', true, 'Outside professionals');
-    if (/vehicle|\bauto\b|\bfuel\b|\bgas\b|truck|mileage/i.test(n)) return go('vehicles', true, 'Vehicles');
+    if (/legal|accounting|professional|bookkeep|consulting fee|attorney|lawyer|\bcpas?\b/i.test(n)) return go('prof', true, 'Outside professionals');
+    if (/vehicle|\bauto(mobiles?)?\b|\bfuel\b|\bgas\b|truck|mileage/i.test(n)) return go('vehicles', true, 'Vehicles');
     if (!cogs && /\brent\b|\blease\b|facilit|utilit|occupancy|co-?working|janitor|electric/i.test(n)) return go('rent', !/equipment/i.test(n), 'Space the company uses');
     if (cogs) return /material|\bparts\b|equipment|inventory|product|supplies|hardware/i.test(n) ? go('materials', true, 'Materials') : go('cogsOther', false, 'In cost of goods sold, but the name does not say what it is');
-    if (/supplies|job material/i.test(n)) return go('opexOther', false, 'Supplies. Check if they are job materials');
+    if (/\bjobs? (expenses?|costs?|materials?|supplies)\b/i.test(p)) return go(/job (materials?|supplies)/i.test(p) ? 'materials' : 'cogsOther', false, 'The books have this job cost under expenses. It looks like a direct cost');
+    if (/supplies/i.test(n)) return go('opexOther', false, 'Supplies. Check if they are job materials');
     if (/interest|travel|meal|entertain|office|phone|internet|\bdues\b|training|education|postage|licen[sc]e|permit|\btax(es)?\b|donation|charit|repair|bad debt|uniform/i.test(n)) return go('opexOther', true, 'Cost of running the company');
     return go('opexOther', false, 'The sorter does not recognize this one');
   }
