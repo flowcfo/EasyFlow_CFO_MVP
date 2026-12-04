@@ -2,68 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { api } from '../utils/api.js';
 
-const PROVIDERS = [
-  {
-    id: 'qbo',
-    name: 'QuickBooks Online',
-    description: 'Connect your QuickBooks account to auto-import your P&L data.',
-    icon: '📊',
-    color: '#2CA01C',
-    connectPath: '/integrations/qbo/connect',
-    pullPath: '/integrations/qbo/pull',
-    disconnectPath: '/integrations/qbo/disconnect',
-  },
-  {
-    id: 'xero',
-    name: 'Xero',
-    description: 'Pull your Xero P&L report directly into Easy Numbers.',
-    icon: '📘',
-    color: '#13B5EA',
-    connectPath: '/integrations/xero/connect',
-    pullPath: '/integrations/xero/pull',
-    disconnectPath: '/integrations/xero/disconnect',
-  },
-  {
-    id: 'freshbooks',
-    name: 'FreshBooks',
-    description: 'Import FreshBooks accounting data for instant analysis.',
-    icon: '📗',
-    color: '#0075DD',
-    connectPath: '/integrations/freshbooks/connect',
-    pullPath: '/integrations/freshbooks/pull',
-    disconnectPath: '/integrations/freshbooks/disconnect',
-  },
-  {
-    id: 'wave',
-    name: 'Wave',
-    description: 'Connect your Wave Accounting for free P&L import.',
-    icon: '🌊',
-    color: '#2757FF',
-    connectPath: '/integrations/wave/connect',
-    pullPath: '/integrations/wave/pull',
-    disconnectPath: '/integrations/wave/disconnect',
-  },
-  {
-    id: 'sage',
-    name: 'Sage Business Cloud',
-    description: 'Pull Sage financial data into Easy Numbers.',
-    icon: '📙',
-    color: '#00DC00',
-    connectPath: '/integrations/sage/connect',
-    pullPath: '/integrations/sage/pull',
-    disconnectPath: '/integrations/sage/disconnect',
-  },
-  {
-    id: 'zoho',
-    name: 'Zoho Books',
-    description: 'Import your Zoho Books P&L report.',
-    icon: '📕',
-    color: '#C8202B',
-    connectPath: '/integrations/zoho/connect',
-    pullPath: '/integrations/zoho/pull',
-    disconnectPath: '/integrations/zoho/disconnect',
-  },
-];
+// Real QuickBooks companies are connected by the CFO. This card only shows for the demo.
+const DEMO_REALM = 'demo-realm-123456';
 
 export default function IntegrationHub() {
   const [statuses, setStatuses] = useState({});
@@ -85,20 +25,6 @@ export default function IntegrationHub() {
     }
   }
 
-  async function handleConnect(provider) {
-    setConnecting(provider.id);
-    try {
-      const data = await api.get(provider.connectPath);
-      if (data.url) {
-        window.location.href = data.url;
-      }
-    } catch (err) {
-      console.error(`Failed to connect ${provider.name}:`, err);
-    } finally {
-      setConnecting(null);
-    }
-  }
-
   async function handleDemoConnect() {
     setConnecting('demo');
     try {
@@ -111,43 +37,32 @@ export default function IntegrationHub() {
     }
   }
 
-  async function handleDisconnect(provider) {
+  async function handleDisconnect() {
     try {
-      await api.delete(provider.disconnectPath);
-      setStatuses((prev) => {
-        const updated = { ...prev };
-        delete updated[provider.id];
-        return updated;
-      });
+      await api.delete('/integrations/demo/disconnect');
+      setStatuses({});
     } catch (err) {
-      console.error(`Failed to disconnect ${provider.name}:`, err);
+      console.error('Failed to disconnect the demo:', err);
     }
   }
 
-  async function handlePull(provider) {
+  async function handlePull() {
     try {
-      const isDemoQBO = provider.id === 'qbo' && statuses.qbo?.realm_id === 'demo-realm-123456';
-      const pullPath = isDemoQBO ? '/integrations/demo/pull' : provider.pullPath;
-
-      const now = new Date();
-      const yearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-      const data = await api.post(pullPath, {
-        start_date: yearAgo.toISOString().split('T')[0],
-        end_date: now.toISOString().split('T')[0],
-      });
+      await api.post('/integrations/demo/pull');
       await loadStatuses();
-      return data;
     } catch (err) {
-      console.error(`Failed to pull from ${provider.name}:`, err);
+      console.error('Failed to refresh the demo:', err);
     }
   }
+
+  const demo = statuses.qbo?.realm_id === DEMO_REALM ? statuses.qbo : null;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-heading font-bold text-white">Integrations</h1>
         <p className="text-stone font-body text-sm mt-1">
-          Connect your accounting software to auto-import your financial data. Or upload an Excel/CSV file.
+          Upload an Excel or CSV file from your accounting software. Your CFO connects QuickBooks for you.
         </p>
       </div>
 
@@ -189,11 +104,11 @@ export default function IntegrationHub() {
               No QuickBooks account? Connect with sample data from a realistic $850K home-services business.
             </p>
           </div>
-          {statuses.qbo?.connected ? (
+          {demo ? (
             <span className="text-xs font-body px-2 py-1 rounded-full bg-green-500/20 text-green-400">
               Demo Active
             </span>
-          ) : (
+          ) : !statuses.qbo?.connected && (
             <button
               onClick={handleDemoConnect}
               disabled={connecting === 'demo' || loading}
@@ -205,68 +120,40 @@ export default function IntegrationHub() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Real QuickBooks companies are connected by the CFO. The card only shows for the demo. */}
-        {PROVIDERS.filter((p) => p.id !== 'qbo' || String(statuses.qbo?.realm_id || '').startsWith('demo')).map((provider) => {
-          const status = statuses[provider.id];
-          const isConnected = status?.connected;
-
-          return (
-            <motion.div
-              key={provider.id}
-              className="bg-navy-light rounded-xl p-4 border border-white/5"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+      {demo && (
+        <motion.div
+          className="bg-navy-light rounded-xl p-4 border border-white/5"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div className="flex items-start gap-3 mb-3">
+            <span className="text-2xl">📊</span>
+            <div className="flex-1">
+              <h3 className="text-white font-heading font-semibold text-sm">QuickBooks demo</h3>
+              <p className="text-stone text-xs font-body">Sample data, not a real company.</p>
+            </div>
+          </div>
+          {demo.last_pulled_at && (
+            <p className="text-stone text-xs font-body mb-3">
+              Last synced: {new Date(demo.last_pulled_at).toLocaleDateString()}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              onClick={handlePull}
+              className="bg-orange/20 text-orange px-3 py-1.5 rounded-lg text-sm font-heading font-semibold hover:bg-orange/30 transition"
             >
-              <div className="flex items-start gap-3 mb-3">
-                <span className="text-2xl">{provider.icon}</span>
-                <div className="flex-1">
-                  <h3 className="text-white font-heading font-semibold text-sm">{provider.name}</h3>
-                  <p className="text-stone text-xs font-body">{provider.description}</p>
-                </div>
-                {isConnected && (
-                  <span className="text-xs font-body px-2 py-1 rounded-full bg-green-500/20 text-green-400">
-                    Connected
-                  </span>
-                )}
-              </div>
-
-              {isConnected && status.last_pulled_at && (
-                <p className="text-stone text-xs font-body mb-3">
-                  Last synced: {new Date(status.last_pulled_at).toLocaleDateString()}
-                </p>
-              )}
-
-              <div className="flex gap-2">
-                {!isConnected ? (
-                  <button
-                    onClick={() => handleConnect(provider)}
-                    disabled={connecting === provider.id || loading}
-                    className="bg-orange text-white px-4 py-1.5 rounded-lg text-sm font-heading font-semibold hover:bg-orange/90 transition disabled:opacity-50"
-                  >
-                    {connecting === provider.id ? 'Connecting...' : 'Connect'}
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      onClick={() => handlePull(provider)}
-                      className="bg-orange/20 text-orange px-3 py-1.5 rounded-lg text-sm font-heading font-semibold hover:bg-orange/30 transition"
-                    >
-                      Refresh Data
-                    </button>
-                    <button
-                      onClick={() => handleDisconnect(provider)}
-                      className="bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg text-sm font-heading font-semibold hover:bg-red-500/30 transition"
-                    >
-                      Disconnect
-                    </button>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          );
-        })}
-      </div>
+              Refresh Data
+            </button>
+            <button
+              onClick={handleDisconnect}
+              className="bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg text-sm font-heading font-semibold hover:bg-red-500/30 transition"
+            >
+              Disconnect
+            </button>
+          </div>
+        </motion.div>
+      )}
     </div>
   );
 }

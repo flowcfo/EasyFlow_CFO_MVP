@@ -16,7 +16,7 @@ and the practice management platform for their Fractional CFO partners.
 | Database | PostgreSQL via Supabase (Row-Level Security enabled) |
 | AI | Anthropic Claude (`AI_MODELS` in `shared/constants.js`) |
 | Payments | Stripe subscription checkout (price IDs per tier) |
-| Integrations | QuickBooks Online OAuth 2.0; stubs for Xero, Wave, Sage, Zoho, FreshBooks |
+| Integrations | QuickBooks Online OAuth 2.0 (read only) |
 | Hosting | Netlify (frontend) + Railway (backend) |
 
 ---
