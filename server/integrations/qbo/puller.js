@@ -2,25 +2,27 @@ import { ensureFreshToken } from './refresher.js';
 import { supabaseAdmin } from '../../db/supabase.js';
 import { companyGet } from './api.js';
 
+/** One read. If Intuit refuses the sign-in, renew it once and try again before asking anyone to reconnect. */
+async function read(userId, connection, path, query) {
+  try {
+    return await companyGet(connection, path, query);
+  } catch (err) {
+    if (err.code !== 'reconnect') throw err;
+    return companyGet(await ensureFreshToken(userId, { refused: connection.access_token }), path, query);
+  }
+}
+
 async function runReport(userId, name, query) {
   const connection = await ensureFreshToken(userId);
   const mark = (fields) => supabaseAdmin.from('integrations').update(fields).eq('id', connection.id);
   try {
-    const report = await companyGet(connection, `reports/${name}`, query);
+    const report = await read(userId, connection, `reports/${name}`, query);
     await mark({ last_pulled_at: new Date().toISOString(), pull_status: 'success' });
     return report;
   } catch (err) {
     await mark({ pull_status: 'failed' });
     throw err;
   }
-}
-
-/** Older owner screens: one total for the year. */
-export function pullProfitAndLoss(userId, dateRange = {}) {
-  const now = new Date();
-  const start = dateRange.start_date || new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().split('T')[0];
-  const end = dateRange.end_date || now.toISOString().split('T')[0];
-  return runReport(userId, 'ProfitAndLoss', { start_date: start, end_date: end, summarize_column_by: 'Total' });
 }
 
 /** The detailed income statement: every entry with its date, name and amount. Ask for about three months at a time. */
@@ -38,6 +40,6 @@ export function pullMonthly(userId, { start, end, basis }) {
 
 export async function companyName(userId) {
   const connection = await ensureFreshToken(userId);
-  const body = await companyGet(connection, `companyinfo/${connection.realm_id}`);
+  const body = await read(userId, connection, `companyinfo/${connection.realm_id}`);
   return body.CompanyInfo?.CompanyName || '';
 }

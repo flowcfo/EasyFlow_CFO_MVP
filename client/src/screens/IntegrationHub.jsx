@@ -206,7 +206,8 @@ export default function IntegrationHub() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {PROVIDERS.map((provider) => {
+        {/* Real QuickBooks companies are connected by the CFO. The card only shows for the demo. */}
+        {PROVIDERS.filter((p) => p.id !== 'qbo' || String(statuses.qbo?.realm_id || '').startsWith('demo')).map((provider) => {
           const status = statuses[provider.id];
           const isConnected = status?.connected;
 

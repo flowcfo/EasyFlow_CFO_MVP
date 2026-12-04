@@ -1,18 +1,17 @@
 import { supabaseAdmin } from '../../db/supabase.js';
 import { tokenFromRefresh, lock, unlock, QuickBooksError } from './api.js';
 
-/** The client's connection with a usable access token. Tokens last an hour, so renew when under 5 minutes are left. */
-export async function ensureFreshToken(userId) {
+/** The client's connection with a usable access token. Tokens last an hour, so renew when under 5 minutes are left, or when Intuit refused the one we had. */
+export async function ensureFreshToken(userId, { refused = '' } = {}) {
   const { data: row, error } = await supabaseAdmin
     .from('integrations').select('*').eq('user_id', userId).eq('provider', 'qbo').maybeSingle();
   if (error) throw new Error(`Could not read the QuickBooks connection: ${error.message}`);
   if (!row || String(row.realm_id).startsWith('demo')) throw new QuickBooksError('QuickBooks is not connected for this client yet.', 409, 'reconnect');
 
-  if (new Date(row.token_expires_at).getTime() > Date.now() + 5 * 60 * 1000) {
-    return { ...row, access_token: unlock(row.access_token), refresh_token: unlock(row.refresh_token) };
-  }
+  const now = { ...row, access_token: unlock(row.access_token), refresh_token: unlock(row.refresh_token) };
+  if (now.access_token !== refused && new Date(row.token_expires_at).getTime() > Date.now() + 5 * 60 * 1000) return now;
 
-  const token = await tokenFromRefresh(unlock(row.refresh_token));
+  const token = await tokenFromRefresh(now.refresh_token);
   // Intuit swaps the refresh token from time to time. Losing the new one means connecting again, so a failed save is an error.
   const { error: saveError } = await supabaseAdmin
     .from('integrations')

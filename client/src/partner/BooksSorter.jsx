@@ -112,6 +112,11 @@ export default function BooksSorter() {
         <Link to="/partner/dashboard" className="text-sm font-semibold text-cobalt hover:underline">Back to clients</Link>
         <h1 className="mt-2 font-heading text-2xl font-bold text-navy">Sort the books</h1>
         <p className="mt-1 text-slate">The portal only reads QuickBooks. It never changes anything there.</p>
+        <p className="mt-1 text-sm text-slate">
+          Need help? <a className="text-cobalt hover:underline" href="mailto:nick@easyflowcfo.com">nick@easyflowcfo.com</a>
+          {' '}| <a className="text-cobalt hover:underline" href="/terms.html" target="_blank" rel="noreferrer">Terms</a>
+          {' '}| <a className="text-cobalt hover:underline" href="/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
+        </p>
 
         {!status && !error && <p className="mt-4 text-slate">Checking QuickBooks...</p>}
         {status && !status.configured && (

@@ -6,9 +6,8 @@ import { supabaseAdmin } from '../db/supabase.js';
 import { consumeOAuthNonce } from '../integrations/oauthNonce.js';
 
 // QBO
-import { getAuthorizationUrl as qboAuthUrl, handleCallback as qboCallback, revokeTokens as qboRevoke, getIntegrationStatus as qboStatus } from '../integrations/qbo/auth.js';
-import { pullProfitAndLoss as qboPull } from '../integrations/qbo/puller.js';
-import { mapQBOToInputs, mapQBOToEasyNumbers } from '../integrations/qbo/mapper.js';
+import { handleCallback as qboCallback, revokeTokens as qboRevoke, getIntegrationStatus as qboStatus } from '../integrations/qbo/auth.js';
+import { mapQBOToEasyNumbers } from '../integrations/qbo/mapper.js';
 import { finalizeInputs as finalizeQBOInputs } from '../integrations/qbo/confirmationBuilder.js';
 import { ensureFreshToken as qboRefresh } from '../integrations/qbo/refresher.js';
 
@@ -79,13 +78,9 @@ router.get('/status', authGuard, async (req, res, next) => {
 });
 
 // ==================== QBO ====================
-router.get('/qbo/connect', authGuard, async (req, res, next) => {
-  try {
-    const authUrl = await qboAuthUrl(req.user.id);
-    res.json({ url: authUrl });
-  } catch (err) {
-    next(err);
-  }
+// Only the CFO connects and reads a client's books (routes/quickbooks.js). These older owner screens are closed.
+router.all(['/qbo/connect', '/qbo/pull', '/qbo/pull-confirm'], authGuard, (_req, res) => {
+  res.status(410).json({ error: 'Your CFO connects QuickBooks for you.' });
 });
 
 router.get('/qbo/callback', async (req, res, next) => {
@@ -98,30 +93,6 @@ router.get('/qbo/callback', async (req, res, next) => {
   } catch (err) {
     console.warn('QuickBooks connection failed:', err.message);
     res.redirect(`${portal}/quickbooks-connected.html?failed=1`);
-  }
-});
-
-// Legacy pull: returns flat inputs (backward compatible)
-router.post('/qbo/pull', authGuard, async (req, res, next) => {
-  try {
-    const { start_date, end_date } = req.body;
-    const report = await qboPull(req.user.id, { start_date, end_date });
-    const { inputs, sources } = mapQBOToInputs(report);
-    res.json({ inputs, sources, provider: 'qbo' });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// New pull: returns confirmation data for MappingConfirmation screen
-router.post('/qbo/pull-confirm', authGuard, async (req, res, next) => {
-  try {
-    const { start_date, end_date, business_type } = req.body;
-    const report = await qboPull(req.user.id, { start_date, end_date });
-    const confirmation = await mapQBOToEasyNumbers(report, business_type);
-    res.json({ confirmation, provider: 'qbo' });
-  } catch (err) {
-    next(err);
   }
 });
 

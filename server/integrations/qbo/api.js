@@ -50,6 +50,12 @@ function basicAuth() {
   return `Basic ${Buffer.from(`${process.env.INTUIT_CLIENT_ID}:${process.env.INTUIT_CLIENT_SECRET}`).toString('base64')}`;
 }
 
+/** What Intuit support asks for: their id for the request, and the error. Never tokens, names or numbers from the books. */
+function logProblem(what, res, body) {
+  const e = body?.Fault?.Error?.[0];
+  console.warn(`QuickBooks problem: ${what}, status ${res.status}, intuit_tid ${res.headers.get('intuit_tid') || 'none'}, error ${body?.error || e?.code || 'none'} ${e?.Message || ''}`.trim());
+}
+
 async function askForToken(fields) {
   const res = await send(TOKEN, {
     method: 'POST',
@@ -58,6 +64,7 @@ async function askForToken(fields) {
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok || !body.access_token) {
+    logProblem(`sign-in (${fields.grant_type})`, res, body);
     if (body.error === 'invalid_grant') throw new QuickBooksError('QuickBooks needs to be connected again.', 409, 'reconnect');
     throw new QuickBooksError(`QuickBooks refused the sign-in (${body.error || res.status}).`);
   }
@@ -79,10 +86,11 @@ export async function companyGet({ realm_id: realmId, access_token: accessToken 
   const base = isSandbox() ? 'https://sandbox-quickbooks.api.intuit.com' : 'https://quickbooks.api.intuit.com';
   const url = `${base}/v3/company/${encodeURIComponent(realmId)}/${path}?${new URLSearchParams({ minorversion: '75', ...query })}`;
   const res = await send(url, { method: 'GET', headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/json' } });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body || body.Fault) logProblem(path.startsWith('reports/') ? path : 'company name', res, body);
   if (res.status === 401) throw new QuickBooksError('QuickBooks needs to be connected again.', 409, 'reconnect');
   if (res.status === 403) throw new QuickBooksError('This QuickBooks sign-in is not allowed to see reports for this company.', 409);
   if (res.status === 429) throw new QuickBooksError('QuickBooks is busy. Wait a minute and try again.', 429);
-  const body = await res.json().catch(() => null);
   if (!res.ok || !body || body.Fault) throw new QuickBooksError(`QuickBooks could not run that report (${res.status}).`);
   return body;
 }

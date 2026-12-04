@@ -46,7 +46,8 @@ export function fakeWorld({ reports = {} } = {}) {
     }
     if (u.host === 'developer.api.intuit.com') return new Response('', { status: 200 });
     if (u.host.endsWith('quickbooks.api.intuit.com')) {
-      if (w.refuse) return json({}, w.refuse);
+      if (w.refuseOnce) { const s = w.refuseOnce; w.refuseOnce = 0; return json({}, s); }
+      if (w.refuse) return new Response(JSON.stringify({ Fault: { Error: [{ Message: 'Refused', code: '3200' }] } }), { status: w.refuse, headers: { intuit_tid: 'tid-77' } });
       if (u.pathname.includes('/companyinfo/')) return json({ CompanyInfo: { CompanyName: w.company } });
       const make = reports[u.pathname.split('/').pop()];
       return json(make ? make(Object.fromEntries(u.searchParams)) : { Header: {}, Columns: {}, Rows: {} });

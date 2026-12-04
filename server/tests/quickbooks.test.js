@@ -88,6 +88,31 @@ test('says to connect again when QuickBooks was cut off from their side', async 
   assert.equal((await (await call('/quickbooks/client-1')).json()).connected, false);
 });
 
+test('a refused sign-in is renewed once and tried again', async () => {
+  await connect();
+  w.refuseOnce = 401;
+  assert.equal((await call('/quickbooks/client-1/detail?' + year)).status, 200);
+  assert.equal(w.calls.at(-1).auth, 'Bearer access-3');
+});
+
+test('a failure is logged with the id Intuit support asks for, and no tokens', async () => {
+  await connect();
+  const lines = [];
+  const keep = console.warn;
+  console.warn = (...a) => lines.push(a.join(' '));
+  w.refuse = 400;
+  const res = await call('/quickbooks/client-1/detail?' + year);
+  console.warn = keep;
+  assert.equal(res.status, 502);
+  const line = lines.find((l) => /intuit_tid tid-77/.test(l));
+  assert.match(line, /reports\/ProfitAndLossDetail, status 400.*3200/);
+  assert.doesNotMatch(lines.join(), /access-|refresh-\d/);
+});
+
+test('owners cannot connect or pull QuickBooks themselves', async () => {
+  for (const [p, method] of [['connect', 'GET'], ['pull', 'POST'], ['pull-confirm', 'POST']]) assert.equal((await call('/integrations/qbo/' + p, { method, token: 'owner-token' })).status, 410);
+});
+
 test('disconnect tells Intuit and forgets the tokens', async () => {
   await connect();
   assert.deepEqual(await (await call('/quickbooks/client-1', { method: 'DELETE' })).json(), { revoked: true });
