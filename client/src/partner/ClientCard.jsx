@@ -99,6 +99,13 @@ export default function ClientCard({ client }) {
             </>
           )}
         </div>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm text-slate">
+          <span>Books</span>
+          <button type="button" onClick={(e) => { e.stopPropagation(); navigate(`/partner/books/${client.client_user_id}`); }}
+            onKeyDown={(e) => e.stopPropagation()} className="font-semibold text-cobalt hover:underline">
+            Sort the books
+          </button>
+        </div>
         {workbookError && <p className="mt-2 text-sm text-ember">{workbookError}</p>}
         {inviteError && <p className="mt-2 text-sm text-ember">{inviteError}</p>}
       </div>

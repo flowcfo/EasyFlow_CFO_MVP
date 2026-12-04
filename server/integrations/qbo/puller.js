@@ -1,52 +1,43 @@
-import OAuthClient from 'intuit-oauth';
 import { ensureFreshToken } from './refresher.js';
 import { supabaseAdmin } from '../../db/supabase.js';
+import { companyGet } from './api.js';
 
-export async function pullProfitAndLoss(userId, dateRange = {}) {
-  const integration = await ensureFreshToken(userId);
-
-  const oauthClient = new OAuthClient({
-    clientId: process.env.INTUIT_CLIENT_ID,
-    clientSecret: process.env.INTUIT_CLIENT_SECRET,
-    environment: process.env.INTUIT_ENVIRONMENT || 'sandbox',
-    redirectUri: process.env.INTUIT_REDIRECT_URI,
-  });
-
-  oauthClient.setToken({
-    access_token: integration.access_token,
-    refresh_token: integration.refresh_token,
-    token_type: 'bearer',
-  });
-
-  const now = new Date();
-  const startDate = dateRange.start_date || new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().split('T')[0];
-  const endDate = dateRange.end_date || now.toISOString().split('T')[0];
-
-  const baseUrl = process.env.INTUIT_ENVIRONMENT === 'production'
-    ? 'https://quickbooks.api.intuit.com'
-    : 'https://sandbox-quickbooks.api.intuit.com';
-
-  const url = `${baseUrl}/v3/company/${integration.realm_id}/reports/ProfitAndLoss?start_date=${startDate}&end_date=${endDate}&summarize_column_by=Total`;
-
+async function runReport(userId, name, query) {
+  const connection = await ensureFreshToken(userId);
+  const mark = (fields) => supabaseAdmin.from('integrations').update(fields).eq('id', connection.id);
   try {
-    const response = await oauthClient.makeApiCall({ url, method: 'GET' });
-    const report = JSON.parse(response.text());
-
-    await supabaseAdmin
-      .from('integrations')
-      .update({
-        last_pulled_at: new Date().toISOString(),
-        pull_status: 'success',
-      })
-      .eq('id', integration.id);
-
+    const report = await companyGet(connection, `reports/${name}`, query);
+    await mark({ last_pulled_at: new Date().toISOString(), pull_status: 'success' });
     return report;
   } catch (err) {
-    await supabaseAdmin
-      .from('integrations')
-      .update({ pull_status: 'failed' })
-      .eq('id', integration.id);
-
-    throw new Error(`QBO P&L pull failed: ${err.message}`);
+    await mark({ pull_status: 'failed' });
+    throw err;
   }
+}
+
+/** Older owner screens: one total for the year. */
+export function pullProfitAndLoss(userId, dateRange = {}) {
+  const now = new Date();
+  const start = dateRange.start_date || new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).toISOString().split('T')[0];
+  const end = dateRange.end_date || now.toISOString().split('T')[0];
+  return runReport(userId, 'ProfitAndLoss', { start_date: start, end_date: end, summarize_column_by: 'Total' });
+}
+
+/** The detailed income statement: every entry with its date, name and amount. Ask for about three months at a time. */
+export function pullDetail(userId, { start, end, basis }) {
+  return runReport(userId, 'ProfitAndLossDetail', {
+    start_date: start, end_date: end, accounting_method: basis,
+    columns: 'tx_date,txn_type,doc_num,name,memo,split_acc,subt_nat_amount',
+  });
+}
+
+/** Profit by month straight from QuickBooks, to check the entries against. */
+export function pullMonthly(userId, { start, end, basis }) {
+  return runReport(userId, 'ProfitAndLoss', { start_date: start, end_date: end, accounting_method: basis, summarize_column_by: 'Month' });
+}
+
+export async function companyName(userId) {
+  const connection = await ensureFreshToken(userId);
+  const body = await companyGet(connection, `companyinfo/${connection.realm_id}`);
+  return body.CompanyInfo?.CompanyName || '';
 }

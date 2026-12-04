@@ -89,14 +89,15 @@ router.get('/qbo/connect', authGuard, async (req, res, next) => {
 });
 
 router.get('/qbo/callback', async (req, res, next) => {
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  // FRONTEND_URL can list several sites. The first one is the portal.
+  const portal = (process.env.FRONTEND_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/+$/, '');
   try {
     const userId = await consumeOAuthNonce(req.query.state, 'qbo');
-    const url = `${req.protocol}://${req.get('host')}${req.originalUrl}`;
-    await qboCallback(url, userId);
-    res.redirect(`${frontendUrl}/onboard/qbo?connected=true`);
+    await qboCallback({ code: req.query.code, realmId: req.query.realmId }, userId);
+    res.redirect(`${portal}/quickbooks-connected.html`);
   } catch (err) {
-    res.redirect(`${frontendUrl}/onboard/qbo?error=connection_failed`);
+    console.warn('QuickBooks connection failed:', err.message);
+    res.redirect(`${portal}/quickbooks-connected.html?failed=1`);
   }
 });
 
