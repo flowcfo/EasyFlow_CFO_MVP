@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { supabaseAdmin, supabaseSignInClient } from '../db/supabase.js';
-import { authGuard } from '../middleware/authGuard.js';
+import { authGuard, authGuardPasswordOnly } from '../middleware/authGuard.js';
+import { twoStepStatus, startSetup, checkCode, TwoStepError } from '../auth/twoStep.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
@@ -127,6 +128,7 @@ router.post('/login', authLimiter, async (req, res, next) => {
     res.json({
       user: profile,
       brand_config,
+      two_step: twoStepStatus({ ...data.user, ...profile }, data.session.access_token),
       access_token: data.session.access_token,
       refresh_token: data.session.refresh_token,
     });
@@ -178,11 +180,11 @@ router.post('/demo-upgrade', authGuard, async (req, res, next) => {
   }
 });
 
-router.post('/logout', authGuard, async (req, res) => {
+router.post('/logout', authGuardPasswordOnly, async (req, res) => {
   res.json({ message: 'Logged out' });
 });
 
-router.get('/me', authGuard, async (req, res, next) => {
+router.get('/me', authGuardPasswordOnly, async (req, res, next) => {
   try {
     await markClientActive(req.user);
 
@@ -196,10 +198,22 @@ router.get('/me', authGuard, async (req, res, next) => {
       brand_config = partner;
     }
 
-    res.json({ user: req.user, brand_config });
+    res.json({ user: req.user, brand_config, two_step: req.twoStep });
   } catch (err) {
     next(err);
   }
 });
+
+// Two-step sign-in. Both answer with the password-only session, so they sit behind authGuardPasswordOnly.
+const twoStepAnswer = (work) => async (req, res, next) => {
+  try {
+    res.json(await work(req));
+  } catch (err) {
+    if (err instanceof TwoStepError) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+};
+router.post('/two-step/setup', authLimiter, authGuardPasswordOnly, twoStepAnswer((req) => startSetup(req.user, req.accessToken)));
+router.post('/two-step/check', authLimiter, authGuardPasswordOnly, twoStepAnswer((req) => checkCode(req.user, req.accessToken, req.body)));
 
 export default router;

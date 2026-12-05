@@ -1,7 +1,7 @@
 // The QuickBooks connection from sign-in to report, with Supabase and Intuit faked.
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { fakeWorld, fakeEnv } from './fixtures/fakeQuickBooks.js';
+import { fakeWorld, fakeEnv, CFO, CFO_PASSWORD_ONLY } from './fixtures/fakeQuickBooks.js';
 
 fakeEnv();
 const realFetch = globalThis.fetch;
@@ -16,7 +16,7 @@ before(() => new Promise((r) => { srv = app.listen(0, '127.0.0.1', () => { base 
 after(() => { srv.close(); globalThis.fetch = realFetch; });
 beforeEach(() => { w = fakeWorld(); });
 
-const call = (path, { method = 'GET', token = 'cfo-token' } = {}) => realFetch(base + path, { method, redirect: 'manual', headers: token ? { authorization: `Bearer ${token}` } : {} });
+const call = (path, { method = 'GET', token = CFO } = {}) => realFetch(base + path, { method, redirect: 'manual', headers: token ? { authorization: `Bearer ${token}` } : {} });
 const year = 'start=2026-09-01&end=2026-11-30';
 async function connect() {
   const { url } = await (await call('/quickbooks/client-1/connect', { method: 'POST' })).json();
@@ -53,6 +53,16 @@ test('only the CFO, and only for their own clients', async () => {
   assert.equal((await call('/quickbooks/client-1', { token: null })).status, 401);
   for (const p of ['', '/monthly?' + year, '/detail?' + year]) assert.equal((await call('/quickbooks/client-1' + p, { token: 'owner-token' })).status, 403);
   assert.equal((await call('/quickbooks/client-2/detail?' + year)).status, 403);
+});
+
+test('a CFO who only gave the password cannot read the books', async () => {
+  await connect();
+  for (const p of ['', '/detail?' + year]) {
+    const res = await call('/quickbooks/client-1' + p, { token: CFO_PASSWORD_ONLY });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).code, 'two_step_required');
+  }
+  assert.equal((await call('/quickbooks/client-1/connect', { method: 'POST', token: CFO_PASSWORD_ONLY })).status, 403);
 });
 
 test('reads both reports, and only ever reads', async () => {

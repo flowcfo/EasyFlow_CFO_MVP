@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '../db/supabase.js';
+import { twoStepStatus } from '../auth/twoStep.js';
 
-export async function authGuard(req, res, next) {
+async function guard(req, res, next, needsBothSteps) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Missing or invalid authorization header' });
@@ -22,10 +23,25 @@ export async function authGuard(req, res, next) {
 
     req.user = { ...user, ...profile };
     req.accessToken = token;
-    next();
+    req.twoStep = twoStepStatus(req.user, token);
   } catch (err) {
     return res.status(401).json({ error: 'Authentication failed' });
   }
+
+  // A CFO account that has only given its password gets no further than the code screen.
+  if (needsBothSteps && req.twoStep.required && !req.twoStep.done) {
+    return res.status(403).json({ error: 'Enter the code from your authenticator app to continue.', code: 'two_step_required' });
+  }
+  next();
+}
+
+export function authGuard(req, res, next) {
+  return guard(req, res, next, true);
+}
+
+/** Only for the sign-in screens themselves: who am I, set up or check the code, sign out. */
+export function authGuardPasswordOnly(req, res, next) {
+  return guard(req, res, next, false);
 }
 
 export function optionalAuth(req, res, next) {

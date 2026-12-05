@@ -1,10 +1,20 @@
 // Stands in for Supabase and Intuit by replacing fetch. Nothing leaves the computer.
+
+/** A token shaped like Supabase's: only the middle part (the claims) is read by the portal. */
+export const fakeToken = (name, aal) => `h.${Buffer.from(JSON.stringify({ sub: name, aal })).toString('base64url')}.s`;
+export const CFO = fakeToken('cfo', 'aal2'); // passed both steps
+export const CFO_PASSWORD_ONLY = fakeToken('cfo', 'aal1');
+export const NEW_CFO = fakeToken('00000000-0000-4000-8000-0000000000a1', 'aal1'); // never set up the app
 export function fakeWorld({ reports = {} } = {}) {
-  const w = { calls: [], integrations: [], nonces: [], validRefresh: 'refresh-1', n: 1, refuse: 0, company: 'Larkfield Marketing' };
+  const w = { calls: [], integrations: [], nonces: [], validRefresh: 'refresh-1', n: 1, refuse: 0, company: 'Larkfield Marketing', deleted: [] };
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
-  const people = { 'cfo-token': { id: 'cfo', user_type: 'partner' }, 'owner-token': { id: 'client-1', user_type: 'owner' } };
+  const cfo = { id: 'cfo', user_type: 'partner', factors: [{ id: 'f-cfo', factor_type: 'totp', status: 'verified' }] };
+  const newCfo = { id: '00000000-0000-4000-8000-0000000000a1', user_type: 'partner', factors: [{ id: '00000000-0000-4000-8000-0000000000f1', factor_type: 'totp', status: 'unverified' }] };
+  const people = { [CFO]: cfo, [CFO_PASSWORD_ONLY]: cfo, [NEW_CFO]: newCfo, 'owner-token': { id: 'client-1', user_type: 'owner' } };
+  people[fakeToken(newCfo.id, 'aal2')] = newCfo; // the session after the code
+  w.people = people;
   const tables = {
-    users: () => Object.values(people),
+    users: () => [cfo, newCfo, people['owner-token']].map(({ factors, ...p }) => p),
     partners: () => [{ id: 'p1', user_id: 'cfo' }],
     partner_clients: () => [{ id: 'pc1', partner_id: 'p1', client_user_id: 'client-1' }],
     integrations: () => w.integrations,
@@ -19,6 +29,19 @@ export function fakeWorld({ reports = {} } = {}) {
     if (u.pathname.startsWith('/auth/v1/user')) {
       const p = people[(headers.get('authorization') || '').replace('Bearer ', '')];
       return p ? json(p) : json({ message: 'bad token' }, 401);
+    }
+    const admin = u.pathname.match(/^\/auth\/v1\/admin\/users\/([^/]+)\/factors\/([^/]+)$/);
+    if (admin && method === 'DELETE') { w.deleted.push(`${admin[1]}/${admin[2]}`); return json({ id: admin[2] }); }
+    const factor = u.pathname.match(/^\/auth\/v1\/factors(?:\/([^/]+)\/(challenge|verify))?$/);
+    if (factor) {
+      const who = people[(headers.get('authorization') || '').replace('Bearer ', '')];
+      if (!who || headers.get('apikey') !== 'anon') return json({ msg: 'bad token' }, 401);
+      const body = JSON.parse(init.body || '{}');
+      w.factorCalls = [...(w.factorCalls || []), { who: who.id, step: factor[2] || 'enroll', id: factor[1], body }];
+      if (!factor[1]) return json({ id: 'f-new', type: 'totp', totp: { qr_code: 'data:image/svg+xml;utf-8,<svg/>', secret: 'ABCDEF', uri: 'otpauth://x' } });
+      if (factor[2] === 'challenge') return json({ id: `ch-${factor[1]}`, expires_at: 0 });
+      if (body.code !== '123456' || body.challenge_id !== `ch-${factor[1]}`) return json({ code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' }, 422);
+      return json({ access_token: fakeToken(who.id, 'aal2'), refresh_token: 'r2', token_type: 'bearer' });
     }
     if (u.pathname.startsWith('/rest/v1/')) {
       const name = u.pathname.split('/').pop();

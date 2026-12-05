@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import AuthLayout, { SUPPORT_EMAIL } from '../components/AuthLayout.jsx';
+import { needsCode } from '../components/ProtectedRoute.jsx';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,8 +13,9 @@ export default function Login() {
   const showClosedBanner = searchParams.get('closed') === '1';
 
   if (user) {
-    const dest =
-      user.user_type === 'partner'
+    const dest = needsCode(user)
+      ? '/two-step'
+      : user.user_type === 'partner'
         ? '/partner/dashboard'
         : next || '/app/game-plan';
     return <Navigate to={dest} replace />;
@@ -35,7 +37,9 @@ export default function Login() {
     setError('');
     try {
       const data = await login(email, password);
-      if (data.user?.user_type === 'partner') {
+      if (data.two_step?.required && !data.two_step.done) {
+        navigate('/two-step', { replace: true });
+      } else if (data.user?.user_type === 'partner') {
         navigate('/partner/dashboard', { replace: true });
       } else {
         navigate(next || '/app/game-plan', { replace: true });

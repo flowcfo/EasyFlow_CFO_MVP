@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
     const token = localStorage.getItem('access_token')?.trim();
     if (token) {
       api.get('/auth/me')
-        .then((data) => setUser(data.user))
+        .then((data) => setUser({ ...data.user, two_step: data.two_step }))
         .catch(() => {
           localStorage.removeItem('access_token');
           localStorage.removeItem('refresh_token');
@@ -50,8 +50,18 @@ export function AuthProvider({ children }) {
     const data = await api.post('/auth/login', { email, password });
     localStorage.setItem('access_token', String(data.access_token || '').trim());
     localStorage.setItem('refresh_token', String(data.refresh_token || '').trim());
-    setUser(data.user);
+    setUser({ ...data.user, two_step: data.two_step });
     return data;
+  }
+
+  /** After the authenticator code: keep the new session (it passed both steps) and reload who we are. */
+  async function finishTwoStep(session) {
+    localStorage.setItem('access_token', String(session.access_token || '').trim());
+    localStorage.setItem('refresh_token', String(session.refresh_token || '').trim());
+    const data = await api.get('/auth/me');
+    const next = { ...data.user, two_step: data.two_step };
+    setUser(next);
+    return next;
   }
 
   function logout() {
@@ -65,7 +75,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, finishTwoStep, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

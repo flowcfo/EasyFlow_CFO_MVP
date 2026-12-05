@@ -6,6 +6,7 @@ import Login from './screens/Login.jsx';
 import ForgotPassword from './screens/ForgotPassword.jsx';
 import ResetPassword from './screens/ResetPassword.jsx';
 import SetPassword from './screens/SetPassword.jsx';
+import TwoStep from './screens/TwoStep.jsx';
 
 import InputEngine from './screens/InputEngine.jsx';
 import ProfitDashboard from './screens/ProfitDashboard.jsx';
@@ -67,6 +68,7 @@ export default function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/set-password" element={<SetPassword />} />
+        <Route path="/two-step" element={<TwoStep />} />
 
         {/* Self-signup is disabled. Inbound /signup links land on Login with a closed-access banner. */}
         <Route path="/signup" element={<Navigate to="/login?closed=1" replace />} />

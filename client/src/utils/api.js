@@ -76,6 +76,10 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
+    // A CFO account that has only given its password goes to the code screen.
+    if (data.code === 'two_step_required' && typeof window !== 'undefined' && window.location.pathname !== '/two-step') {
+      window.location.assign('/two-step');
+    }
     throw new Error(data.error || `Request failed: ${res.status}`);
   }
 
