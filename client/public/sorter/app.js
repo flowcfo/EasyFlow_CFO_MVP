@@ -161,10 +161,10 @@
     function f(r, name, vals, formula) { str(r, 0, name); vals.forEach(function (v, i) { var c = { t: 'n', v: v / 100, z: '#,##0.00' }; if (formula) c.f = formula.replace(/@/g, col(i + 1)); put(r, i + 1, c); }); }
     f(10, 'Total Revenue', T.revenue, 'SUM(@5:@9)'); f(18, 'Total COGS', T.cogs, 'SUM(@13:@17)'); f(19, 'GROSS MARGIN', T.gross, '@10-@18');
     f(27, 'Total Direct Labor', T.labor, 'SUM(@24:@26)'); f(29, 'CONTRIBUTION MARGIN', T.contribution, '@19-@27'); f(37, 'Total Marketing', T.marketing, 'SUM(@33:@36)');
-    f(49, 'Total Operating Expenses', T.opex, 'SUM(@41:@48)'); f(54, "PROFIT BEFORE ANY OWNER'S PAY", T.beforeOwner, '@29-@37-@49');
-    f(56, "Owner's pay in the books (ASSUMPTIONS B11)", R.lines.ownerPay, null); f(57, 'Left out (distributions, income tax)', R.lines.leaveOut, null);
-    f(58, 'PROFIT IN THE BOOKS', T.books, '@54-@56-@57');
-    for (var r = 5; r <= 58; r++) if (ws['B' + r]) { var tv = 0; for (var i = 1; i <= n; i++) tv += ws[col(i) + r].v; put(r, n + 1, { t: 'n', v: Math.round(tv * 100) / 100, f: 'SUM(B' + r + ':' + col(n) + r + ')', z: '#,##0.00' }); }
+    f(50, 'Total Operating Expenses', T.opex, 'SUM(@41:@49)'); f(55, "PROFIT BEFORE ANY OWNER'S PAY", T.beforeOwner, '@29-@37-@50');
+    f(57, "Owner's pay in the books (ASSUMPTIONS B11)", R.lines.ownerPay, null); f(58, 'Left out (distributions, income tax)', R.lines.leaveOut, null);
+    f(59, 'PROFIT IN THE BOOKS', T.books, '@55-@57-@58');
+    for (var r = 5; r <= 59; r++) if (ws['B' + r]) { var tv = 0; for (var i = 1; i <= n; i++) tv += ws[col(i) + r].v; put(r, n + 1, { t: 'n', v: Math.round(tv * 100) / 100, f: 'SUM(B' + r + ':' + col(n) + r + ')', z: '#,##0.00' }); }
     ws['!ref'] = 'A1:' + col(n + 1) + last; ws['!cols'] = [{ wch: 56 }].concat(Array(n + 1).fill({ wch: 14 }));
     var log = [['Account in the books', 'Vendor', 'Amount', 'Goes to', 'INPUT row', 'Why', 'Status']];
     R.items.forEach(function (it) { it.parts.forEach(function (p) { if (P.sum(p.amt)) log.push([it.inside || it.account, it.inside ? it.account : it.kind === 'software' && it.vendor !== it.account ? it.vendor : '', P.sum(p.amt) / 100, P.LINE[p.line].name, P.LINE[p.line].row || '', it.why, it.answered ? 'Checked by a person' : it.sure ? 'Sorted by rule' : 'NOT CHECKED']); }); });

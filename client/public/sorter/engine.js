@@ -9,14 +9,15 @@
     { row: 13, id: 'materials', name: 'Materials & Equipment', sec: 'cogs' }, { row: 14, id: 'freight', name: 'Freight & Delivery on Materials', sec: 'cogs' },
     { row: 15, id: 'matOther', name: 'Other Materials', sec: 'cogs' }, { row: 16, id: 'directSoft', name: 'Other Direct Non-Labor Costs (direct software)', sec: 'cogs' },
     { row: 17, id: 'cogsOther', name: 'Other COGS', sec: 'cogs' },
-    { row: 24, id: 'directLabor', name: 'Employee Direct Labor (fully loaded)', sec: 'labor' }, { row: 25, id: 'subs', name: 'Subcontractors', sec: 'labor' },
+    { row: 24, id: 'directLabor', name: 'Employee Direct Labor (wages, bonuses, commissions)', sec: 'labor' }, { row: 25, id: 'subs', name: 'Subcontractors', sec: 'labor' },
     { row: 26, id: 'laborOther', name: 'Other Direct Labor', sec: 'labor' },
     { row: 33, id: 'adsDigital', name: 'Advertising (Digital / Search)', sec: 'mkt' }, { row: 34, id: 'adsMedia', name: 'Advertising (Radio / TV / Print)', sec: 'mkt' },
     { row: 35, id: 'events', name: 'Events & Sponsorships', sec: 'mkt' }, { row: 36, id: 'mktOther', name: 'Other Marketing', sec: 'mkt' },
-    { row: 41, id: 'rent', name: 'Rent & Facilities', sec: 'opex' }, { row: 43, id: 'mgmt', name: 'Management & Office Salaries (fully loaded)', sec: 'opex' },
-    { row: 44, id: 'insurance', name: 'Insurance', sec: 'opex' }, { row: 45, id: 'software', name: 'Software & Subscriptions (management)', sec: 'opex' },
-    { row: 46, id: 'prof', name: 'Professional Fees', sec: 'opex' }, { row: 47, id: 'vehicles', name: 'Vehicles (fuel, repairs)', sec: 'opex' },
-    { row: 48, id: 'opexOther', name: 'Other Operating Expenses (incl. interest & depreciation)', sec: 'opex' },
+    { row: 41, id: 'rent', name: 'Rent & Facilities', sec: 'opex' }, { row: 43, id: 'mgmt', name: 'Management & Office Salaries (team wages, bonuses, commissions)', sec: 'opex' },
+    { row: 44, id: 'payTaxBen', name: 'Payroll Taxes & Benefits (employer share, all staff and the owner)', sec: 'opex' },
+    { row: 45, id: 'insurance', name: 'Insurance', sec: 'opex' }, { row: 46, id: 'software', name: 'Software & Subscriptions (management)', sec: 'opex' },
+    { row: 47, id: 'prof', name: 'Professional Fees', sec: 'opex' }, { row: 48, id: 'vehicles', name: 'Vehicles (fuel, repairs)', sec: 'opex' },
+    { row: 49, id: 'opexOther', name: 'Other Operating Expenses (incl. interest & depreciation)', sec: 'opex' },
     { row: null, id: 'ownerPay', name: "Owner's pay in the books (goes on ASSUMPTIONS)", sec: 'off' },
     { row: null, id: 'leaveOut', name: 'Left out (distributions, income tax)', sec: 'off' }
   ];
@@ -336,9 +337,10 @@
     if (/\b(officers?|owners?|shareholders?|members?|partners?)\b.*\b(pay|payroll|salary|salaries|wages?|comp|compensation)\b|guaranteed payment/i.test(n)) return go('ownerPay', true, "The owner's own pay is handled on its own");
     if (/sub-?contract|1099|freelanc|independent contractor|contract (labou?r|work|dev|engineer|design|staff|tech)|outside labou?r|\bsubs\b/i.test(n)) return go('subs', true, 'Contractors doing client work are direct labor');
     if (/payroll (service|processing|fee)/i.test(n)) return go('prof', true, 'Fee to run payroll');
-    if (/payroll.*tax|employer tax|\bfica\b|\bfuta\b|\bsuta\b|unemployment/i.test(p)) return { split: 'wages', sure: false, why: 'Follows the wages it is paid on' };
-    if (/benefit|health ins|medical|dental|401|retirement|pension/i.test(n)) return { split: 'people', sure: false, why: 'Follows the people it covers' };
-    if (/workers'? ?comp/i.test(n)) return { split: 'wages', sure: false, why: 'Follows the wages it is paid on' };
+    /* Nick, Dec 5 2026: labor is wages, bonuses and commissions only. Payroll taxes and benefits are their own operating expense. */
+    if (/payroll.*tax|employer tax|\bfica\b|\bfuta\b|\bsuta\b|unemployment/i.test(p)) return go('payTaxBen', true, 'Payroll taxes are an operating expense, not labor');
+    if (/benefit|health ins|medical|dental|401|retirement|pension/i.test(n)) return go('payTaxBen', true, 'Benefits are an operating expense, not labor');
+    if (/workers'? ?comp/i.test(n)) return go('payTaxBen', true, "Workers' comp goes with payroll taxes and benefits, not labor");
     if (/recruit|hiring/i.test(n)) return go('opexOther', true, 'Cost of hiring');
     if (/salar|wage|payroll|\blabou?r\b|compensation|bonus|commission/i.test(n)) {
       if (/commission|sales/i.test(n)) return go('mgmt', false, 'Sales pay. Check which team it belongs to');
