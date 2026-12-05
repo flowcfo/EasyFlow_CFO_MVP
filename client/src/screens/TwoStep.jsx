@@ -9,6 +9,9 @@ import { needsCode } from '../components/ProtectedRoute.jsx';
  * The second step of signing in for CFO accounts: a 6-digit code from an authenticator app.
  * First time: scan a QR code, then enter a code to confirm. After that: just the code.
  */
+/** Supabase sends the QR code as SVG markup; an <img> needs it as a data link. */
+const qrSrc = (qr) => (!qr ? '' : qr.startsWith('data:') ? qr : `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`);
+
 export default function TwoStep() {
   const navigate = useNavigate();
   const { user, loading, finishTwoStep, logout } = useAuth();
@@ -89,7 +92,7 @@ export default function TwoStep() {
             Add an account and scan this code.
             <div className="mt-3 flex justify-center">
               {setup?.qr_code ? (
-                <img src={setup.qr_code} alt="QR code for your authenticator app" className="h-44 w-44 rounded-lg border border-stone/30 bg-white p-2" />
+                <img src={qrSrc(setup.qr_code)} alt="QR code for your authenticator app" className="h-44 w-44 rounded-lg border border-stone/30 bg-white p-2" />
               ) : (
                 <div className="skeleton h-44 w-44 rounded-lg" />
               )}
