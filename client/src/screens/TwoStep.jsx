@@ -19,6 +19,7 @@ export default function TwoStep() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [stay, setStay] = useState(false);
   const started = useRef(false);
 
   const firstTime = !!user && needsCode(user) && !user.two_step.enrolled;
@@ -51,7 +52,7 @@ export default function TwoStep() {
     setError('');
     try {
       const session = await api.post('/auth/two-step/check', { code, ...(firstTime && setup ? { factor_id: setup.factor_id } : {}) });
-      const me = await finishTwoStep(session);
+      const me = await finishTwoStep(session, stay);
       navigate(me.user_type === 'partner' ? '/partner/dashboard' : '/app/game-plan', { replace: true });
     } catch (err) {
       setError(err.message || 'That code did not work. Try the newest one.');
@@ -124,6 +125,19 @@ export default function TwoStep() {
             className="w-full bg-white text-navy font-mulish text-lg tracking-[0.3em] text-center rounded-lg py-2.5 px-3 outline-none border border-stone/40 focus:border-navy focus:ring-2 focus:ring-navy/10 transition"
           />
         </div>
+
+        <label className="flex items-start gap-2 font-mulish text-sm text-navy cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={stay}
+            onChange={(e) => setStay(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-stone/40 accent-navy"
+          />
+          <span>
+            Keep me signed in on this computer for 30 days
+            <span className="block text-xs text-slate">Only tick this on your own computer.</span>
+          </span>
+        </label>
 
         {error && (
           <p className="font-mulish text-sm text-red-600 bg-red-50 border border-red-100 rounded-md py-2 px-3">

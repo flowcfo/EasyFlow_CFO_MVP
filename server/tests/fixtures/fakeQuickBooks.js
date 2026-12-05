@@ -30,6 +30,15 @@ export function fakeWorld({ reports = {} } = {}) {
       const p = people[(headers.get('authorization') || '').replace('Bearer ', '')];
       return p ? json(p) : json({ message: 'bad token' }, 401);
     }
+    if (u.pathname === '/auth/v1/token' && u.searchParams.get('grant_type') === 'refresh_token') {
+      // 'fresh-rt': gave the code an hour ago. 'old-rt': 31 days ago. Anything else is not a real session.
+      const rt = JSON.parse(init.body || '{}').refresh_token;
+      const ago = { 'fresh-rt': 3600, 'old-rt': 31 * 86400 }[rt];
+      if (headers.get('apikey') !== 'anon' || !ago) return json({ error: 'invalid_grant' }, 400);
+      const t = Math.floor(Date.now() / 1000) - ago;
+      const access = `h.${Buffer.from(JSON.stringify({ sub: 'cfo', aal: 'aal2', amr: [{ method: 'password', timestamp: t - 60 }, { method: 'totp', timestamp: t }] })).toString('base64url')}.s`;
+      return json({ access_token: access, refresh_token: `${rt}-next` });
+    }
     const admin = u.pathname.match(/^\/auth\/v1\/admin\/users\/([^/]+)\/factors\/([^/]+)$/);
     if (admin && method === 'DELETE') { w.deleted.push(`${admin[1]}/${admin[2]}`); return json({ id: admin[2] }); }
     const factor = u.pathname.match(/^\/auth\/v1\/factors(?:\/([^/]+)\/(challenge|verify))?$/);

@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from 'react';
-import { api } from '../utils/api.js';
+import { api, setStaySignedIn } from '../utils/api.js';
 
 export const AuthContext = createContext(null);
 
@@ -48,6 +48,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     const data = await api.post('/auth/login', { email, password });
+    setStaySignedIn(false); // a fresh sign-in asks again on the code screen
     localStorage.setItem('access_token', String(data.access_token || '').trim());
     localStorage.setItem('refresh_token', String(data.refresh_token || '').trim());
     setUser({ ...data.user, two_step: data.two_step });
@@ -55,7 +56,8 @@ export function AuthProvider({ children }) {
   }
 
   /** After the authenticator code: keep the new session (it passed both steps) and reload who we are. */
-  async function finishTwoStep(session) {
+  async function finishTwoStep(session, stayThirtyDays = false) {
+    setStaySignedIn(stayThirtyDays);
     localStorage.setItem('access_token', String(session.access_token || '').trim());
     localStorage.setItem('refresh_token', String(session.refresh_token || '').trim());
     const data = await api.get('/auth/me');
@@ -65,6 +67,7 @@ export function AuthProvider({ children }) {
   }
 
   function logout() {
+    setStaySignedIn(false);
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     setUser(null);

@@ -78,3 +78,21 @@ test('no token, or a token Supabase refuses, gets nowhere', async () => {
 test('reading the session level never trusts a broken token', () => {
   for (const t of ['', 'abc', 'a.b.c', 'a.!!.c', null]) assert.equal(sessionLevel(t), 'aal1');
 });
+
+test('keep me signed in: a trusted computer gets a fresh session that still passed both steps, for 30 days only', async () => {
+  const ok = await call('/auth/refresh', null, { refresh_token: 'fresh-rt' });
+  assert.equal(ok.status, 200);
+  const s = await ok.json();
+  assert.equal(sessionLevel(s.access_token), 'aal2');
+  assert.equal(s.refresh_token, 'fresh-rt-next');
+
+  const old = await call('/auth/refresh', null, { refresh_token: 'old-rt' });
+  assert.equal(old.status, 401);
+  assert.match((await old.json()).error, /30 days/);
+
+  for (const body of [{ refresh_token: 'made-up' }, {}, { refresh_token: 42 }]) {
+    const res = await call('/auth/refresh', null, body);
+    assert.equal(res.status, 401);
+    assert.equal((await res.json()).access_token, undefined);
+  }
+});

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { supabaseAdmin, supabaseSignInClient } from '../db/supabase.js';
 import { authGuard, authGuardPasswordOnly } from '../middleware/authGuard.js';
-import { twoStepStatus, startSetup, checkCode, TwoStepError } from '../auth/twoStep.js';
+import { twoStepStatus, startSetup, checkCode, renewSession, TwoStepError } from '../auth/twoStep.js';
 import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = Router();
@@ -215,5 +215,8 @@ const twoStepAnswer = (work) => async (req, res, next) => {
 };
 router.post('/two-step/setup', authLimiter, authGuardPasswordOnly, twoStepAnswer((req) => startSetup(req.user, req.accessToken)));
 router.post('/two-step/check', authLimiter, authGuardPasswordOnly, twoStepAnswer((req) => checkCode(req.user, req.accessToken, req.body)));
+
+// "Keep me signed in for 30 days": a trusted computer swaps its refresh token for a fresh session.
+router.post('/refresh', authLimiter, twoStepAnswer((req) => renewSession(req.body?.refresh_token)));
 
 export default router;

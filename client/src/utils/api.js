@@ -59,7 +59,46 @@ async function fetchApi(path, options) {
   }
 }
 
-async function request(path, options = {}) {
+/**
+ * "Keep me signed in on this computer for 30 days" (ticked on the code screen).
+ * The date is counted from when the box was ticked; the server also refuses after 30 days.
+ */
+const STAY_KEY = 'stay_signed_in_until';
+const STAY_DAYS = 30;
+export function setStaySignedIn(on) {
+  if (on) localStorage.setItem(STAY_KEY, String(Date.now() + STAY_DAYS * 86400000));
+  else localStorage.removeItem(STAY_KEY);
+}
+
+let renewing = null;
+/** Swap the refresh token for a fresh session, only on a computer the person chose to trust. One at a time. */
+function renewIfTrusted() {
+  const until = Number(localStorage.getItem(STAY_KEY) || 0);
+  const refreshToken = localStorage.getItem('refresh_token');
+  if (!refreshToken || until < Date.now()) return Promise.resolve(false);
+  if (!renewing) {
+    renewing = fetchApi('/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    })
+      .then(async (res) => {
+        if (!res.ok) {
+          if (res.status === 401) localStorage.removeItem(STAY_KEY);
+          return false;
+        }
+        const s = await res.json();
+        localStorage.setItem('access_token', String(s.access_token || '').trim());
+        localStorage.setItem('refresh_token', String(s.refresh_token || '').trim());
+        return true;
+      })
+      .catch(() => false)
+      .finally(() => { renewing = null; });
+  }
+  return renewing;
+}
+
+async function request(path, options = {}, renewed = false) {
   const token = getBearerToken();
   const headers = { ...options.headers };
 
@@ -67,12 +106,18 @@ async function request(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  if (!(options.body instanceof FormData) && options.body && typeof options.body === 'object') {
+  let body = options.body;
+  if (!(body instanceof FormData) && body && typeof body === 'object') {
     headers['Content-Type'] = 'application/json';
-    options.body = JSON.stringify(options.body);
+    body = JSON.stringify(body);
   }
 
-  const res = await fetchApi(path, { ...options, headers });
+  const res = await fetchApi(path, { ...options, headers, body });
+
+  // An hour-old session on a trusted computer: renew it once and try again.
+  if (res.status === 401 && !renewed && path !== '/auth/refresh' && (await renewIfTrusted())) {
+    return request(path, options, true);
+  }
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

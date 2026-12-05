@@ -18,6 +18,45 @@ export function sessionLevel(token) {
   }
 }
 
+/** "Keep me signed in" lasts this long from the last time the password (and code) were given. */
+export const STAY_SIGNED_IN_DAYS = 30;
+
+/** When this session last gave its password or code (Supabase keeps these times in the token's amr list). */
+export function lastSignInSeconds(token) {
+  try {
+    const part = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const amr = JSON.parse(Buffer.from(part, 'base64').toString('utf8')).amr || [];
+    const times = amr.map((a) => Number(a?.timestamp) || 0);
+    return times.length ? Math.max(...times) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Trade a refresh token for a fresh session, so a computer the person chose to trust stays signed in.
+ * A session keeps the steps it passed, so a CFO who gave the code stays at aal2.
+ * Refused once the last password or code is more than 30 days old: then they sign in again.
+ */
+export async function renewSession(refreshToken) {
+  if (!refreshToken || typeof refreshToken !== 'string') throw new TwoStepError('Sign in again.', 401);
+  let res;
+  try {
+    res = await fetch(`${process.env.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: process.env.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+  } catch {
+    throw new TwoStepError('Sign-in service did not answer. Try again in a minute.', 502);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) throw new TwoStepError('Sign in again.', 401);
+  const age = Date.now() / 1000 - lastSignInSeconds(data.access_token);
+  if (age > STAY_SIGNED_IN_DAYS * 86400) throw new TwoStepError('It has been 30 days. Sign in again.', 401);
+  return { access_token: data.access_token, refresh_token: data.refresh_token };
+}
+
 export function twoStepStatus(user, token) {
   return {
     required: twoStepRequired(user),
