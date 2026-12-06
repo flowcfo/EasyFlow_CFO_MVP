@@ -35,6 +35,7 @@ import WhiteLabelSettings from './partner/WhiteLabelSettings.jsx';
 import AddonSettings from './partner/AddonSettings.jsx';
 import ClientWorkbench from './partner/ClientWorkbench.jsx';
 import BooksSorter from './partner/BooksSorter.jsx';
+import MarketingReport from './partner/MarketingReport.jsx';
 
 import DashboardLayout from './components/DashboardLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -113,6 +114,8 @@ export default function App() {
 
           {/* Read a client's QuickBooks and sort it into the EasyFlow P&L. Clients never see this. */}
           <Route path="books/:clientId" element={<PartnerRoute><BooksSorter /></PartnerRoute>} />
+          {/* Follow a client's marketing from spend to cash: ad platforms, CRM, QuickBooks. Clients never see this. */}
+          <Route path="marketing/:clientId" element={<PartnerRoute><MarketingReport /></PartnerRoute>} />
 
           {/* Per-client CFO workbench. All 14 Easy Numbers screens, scoped to a client's draft. */}
           <Route path="client/:clientId" element={<PartnerRoute><ClientWorkbench /></PartnerRoute>}>

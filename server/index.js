@@ -18,6 +18,7 @@ import partnerRoutes from './routes/partner.js';
 import rolling12Routes from './routes/rolling12.js';
 import workbookRoutes from './routes/workbook.js';
 import quickbooksRoutes from './routes/quickbooks.js';
+import marketingRoutes, { callbackRouter as marketingCallbacks } from './routes/marketing.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { logSanitizer } from './middleware/logSanitizer.js';
 import { globalLimiter } from './middleware/rateLimiter.js';
@@ -78,7 +79,8 @@ app.post(
   express.raw({ type: 'application/octet-stream', limit: '10mb' }),
 );
 
-app.use(express.json());
+// 5 MB: marketing uploads arrive as base64 inside JSON (files are capped at 3 MB).
+app.use(express.json({ limit: '5mb' }));
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', version: 'v8', timestamp: new Date().toISOString() });
@@ -92,11 +94,13 @@ app.use('/benchmarks', benchmarkRoutes);
 app.use('/ai', aiRoutes);
 app.use('/game', gameRoutes);
 app.use('/outputs', outputRoutes);
+app.use('/integrations/marketing', marketingCallbacks);
 app.use('/integrations', integrationRoutes);
 app.use('/partner', partnerRoutes);
 app.use('/rolling12', rolling12Routes);
 app.use('/workbook', workbookRoutes);
 app.use('/quickbooks', quickbooksRoutes);
+app.use('/marketing', marketingRoutes);
 
 app.use(errorHandler);
 

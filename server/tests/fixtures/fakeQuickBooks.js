@@ -6,7 +6,7 @@ export const CFO = fakeToken('cfo', 'aal2'); // passed both steps
 export const CFO_PASSWORD_ONLY = fakeToken('cfo', 'aal1');
 export const NEW_CFO = fakeToken('00000000-0000-4000-8000-0000000000a1', 'aal1'); // never set up the app
 export function fakeWorld({ reports = {} } = {}) {
-  const w = { calls: [], integrations: [], nonces: [], validRefresh: 'refresh-1', n: 1, refuse: 0, company: 'Larkfield Marketing', deleted: [] };
+  const w = { calls: [], integrations: [], nonces: [], validRefresh: 'refresh-1', n: 1, refuse: 0, company: 'Larkfield Marketing', deleted: [], marketingSettings: [], uploads: [] };
   const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
   const cfo = { id: 'cfo', user_type: 'partner', factors: [{ id: 'f-cfo', factor_type: 'totp', status: 'verified' }] };
   const newCfo = { id: '00000000-0000-4000-8000-0000000000a1', user_type: 'partner', factors: [{ id: '00000000-0000-4000-8000-0000000000f1', factor_type: 'totp', status: 'unverified' }] };
@@ -19,6 +19,8 @@ export function fakeWorld({ reports = {} } = {}) {
     partner_clients: () => [{ id: 'pc1', partner_id: 'p1', client_user_id: 'client-1' }],
     integrations: () => w.integrations,
     oauth_nonces: () => w.nonces,
+    marketing_settings: () => w.marketingSettings,
+    marketing_uploads: () => w.uploads,
   };
   const token = () => { w.n += 1; w.validRefresh = `refresh-${w.n}`; return json({ access_token: `access-${w.n}`, refresh_token: w.validRefresh, expires_in: 3600 }); };
 
@@ -59,10 +61,12 @@ export function fakeWorld({ reports = {} } = {}) {
       const body = init.body ? JSON.parse(init.body) : null;
       let rows = list.filter(match);
       if (method === 'POST') {
-        const old = name === 'integrations' && list.find((r) => r.user_id === body.user_id && r.provider === body.provider);
+        const old = (name === 'integrations' && list.find((r) => r.user_id === body.user_id && r.provider === body.provider))
+          || (name === 'marketing_settings' && list.find((r) => r.client_user_id === body.client_user_id));
+        let added = old;
         if (old) Object.assign(old, body);
-        else list.push({ id: `${name}-${list.length + 1}`, expires_at: new Date(Date.now() + 6e5).toISOString(), ...body });
-        rows = [];
+        else list.push(added = { id: `${name}-${list.length + 1}`, expires_at: new Date(Date.now() + 6e5).toISOString(), uploaded_at: new Date().toISOString(), ...body });
+        rows = (headers.get('prefer') || '').includes('return=representation') ? [added] : [];
       }
       if (method === 'PATCH') rows.forEach((r) => Object.assign(r, body));
       if (method === 'DELETE') rows.forEach((r) => list.splice(list.indexOf(r), 1));
