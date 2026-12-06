@@ -119,7 +119,8 @@ export async function pullSource(providerId, userId, range) {
 export async function disconnect(providerId, userId) {
   const p = getProvider(providerId);
   const row = await readRow(p, userId);
-  let revoked = true;
+  // A source with no way to cancel our key (LinkedIn, GoHighLevel) is not confirmed: the client removes the app there.
+  let revoked = !row ? true : Boolean(p.revoke);
   if (row && p.revoke) {
     try {
       revoked = await p.revoke({

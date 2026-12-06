@@ -21,6 +21,9 @@ const pct = (n) => (n == null ? '-' : `${Math.round(n * 100)}%`);
 const times = (n) => (n == null ? '-' : `$${n.toFixed(2)}`);
 const monthName = (m) => new Date(`${m}-15`).toLocaleString('en-US', { month: 'short', year: '2-digit' });
 
+/** These sources give keys that end after about 60 days with no way to renew them, so the client connects again. */
+const SHORT_KEYS = new Set(['meta_ads', 'linkedin_ads']);
+
 const CHANNELS = ['Google Ads', 'Meta Ads', 'LinkedIn Ads', 'Referral', 'Partner', 'Organic search', 'Email', 'Direct', 'Events', 'Other'];
 
 function fileToBase64(file) {
@@ -181,6 +184,7 @@ export default function MarketingReport() {
                     )}
                     {!s.connected && s.configured && <button type="button" onClick={() => connect(s.id)} className="font-semibold text-cobalt hover:underline">Connect {s.label}</button>}
                     {!s.connected && !s.configured && <p className="text-slate">{s.built ? 'Waiting on the app approval.' : 'Coming soon. Use a file for now.'}</p>}
+                    {SHORT_KEYS.has(s.id) && (s.connected || s.configured) && <p className="mt-1 text-xs text-slate">{s.label} asks to be connected again about every 60 days.</p>}
                   </div>
                 </div>
               ))}

@@ -6,7 +6,7 @@ import { fakeWorld, fakeEnv, CFO, CFO_PASSWORD_ONLY } from './fixtures/fakeQuick
 fakeEnv();
 Object.assign(process.env, {
   HUBSPOT_CLIENT_ID: 'hs', HUBSPOT_CLIENT_SECRET: 'hs-shh',
-  GOOGLE_ADS_CLIENT_ID: 'g', GOOGLE_ADS_CLIENT_SECRET: 'g-shh', GOOGLE_ADS_DEVELOPER_TOKEN: 'g-dev',
+  GOOGLE_ADS_CLIENT_ID: 'g', GOOGLE_ADS_CLIENT_SECRET: 'g-shh',
   MARKETING_REDIRECT_BASE: 'https://portal.test/backend/integrations/marketing',
 });
 const realFetch = globalThis.fetch;
@@ -173,11 +173,18 @@ test('connecting a source: one-time link, keys stored locked, unbuilt or unset s
   assert.deepEqual([hs.built, hs.configured, hs.connected], [true, true, true]);
   assert.doesNotMatch(JSON.stringify(list), /hs-old|portal-77/);
 
-  assert.equal((await call('/marketing/client-1/sources/salesforce/connect', { method: 'POST' })).status, 501);
+  const salesforce = PROVIDERS.find((p) => p.id === 'salesforce');
+  const wasBuilt = salesforce.built;
+  salesforce.built = false; // a source that is not built yet refuses to connect
+  try {
+    assert.equal((await call('/marketing/client-1/sources/salesforce/connect', { method: 'POST' })).status, 501);
+  } finally {
+    salesforce.built = wasBuilt;
+  }
   assert.equal((await call('/marketing/client-1/sources/nope/connect', { method: 'POST' })).status, 404);
-  delete process.env.GOOGLE_ADS_DEVELOPER_TOKEN;
+  delete process.env.GOOGLE_ADS_CLIENT_SECRET;
   assert.equal((await call('/marketing/client-1/sources/google_ads/connect', { method: 'POST' })).status, 503);
-  process.env.GOOGLE_ADS_DEVELOPER_TOKEN = 'g-dev';
+  process.env.GOOGLE_ADS_CLIENT_SECRET = 'g-shh';
 
   const { url } = await (await call('/marketing/client-1/sources/hubspot/connect', { method: 'POST' })).json();
   const state = new URL(url).searchParams.get('state');
