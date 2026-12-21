@@ -1,7 +1,7 @@
 import { NavLink, useNavigate, useLocation, matchPath } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import {
-  GamePlanIcon, CashIcon, ToolsIcon, HomeIcon, TargetIcon, PencilIcon,
+  GamePlanIcon, CashIcon, ToolsIcon, HomeIcon, TrendsIcon, TargetIcon, PencilIcon,
   ClientsIcon, BrushIcon, ArrowLeftIcon,
 } from './Icons.jsx';
 
@@ -11,6 +11,7 @@ export const CLIENT_SECTIONS = [
   { path: 'cash', label: 'Cash', Icon: CashIcon },
   { path: 'tools', label: 'Tools', Icon: ToolsIcon },
   { path: 'dashboard', label: 'Home', Icon: HomeIcon },
+  { path: 'trends', label: 'Trends', Icon: TrendsIcon },
   { path: 'target-vs-actual', label: 'Target vs. Actual', Icon: TargetIcon },
   { path: 'input', label: 'Enter this month', Icon: PencilIcon },
 ];
