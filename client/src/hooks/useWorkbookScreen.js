@@ -5,6 +5,7 @@ import { api } from '../utils/api.js';
 const DEV_FIXTURES = {
   'game-plan': () => import('../utils/gamePlanDevFixture.json'),
   cash: () => import('../utils/cashDevFixture.json'),
+  trends: () => import('../utils/trendsDevFixture.json'),
 };
 
 /**
@@ -29,6 +30,7 @@ export function useWorkbookScreen(screen, clientId, sample) {
       try {
         const data = await api.get(clientId ? `/workbook/client/${clientId}/${screen}` : `/workbook/${screen}`);
         if (!data.linked) return done({ plan: sample, notice: 'not-linked' });
+        if (data.outdated) return done({ plan: sample, notice: 'outdated' });
         if (data.plan?.empty) return done({ plan: sample, notice: 'empty' });
         return done({ plan: data.plan, readAt: data.readAt, notice: data.stale ? 'stale' : null });
       } catch {

@@ -10,6 +10,7 @@ import {
 } from '../integrations/sharepoint/graph.js';
 import { GAME_PLAN_RANGES, buildGamePlan } from './gamePlan.js';
 import { CASH_RANGES, buildCash } from './cash.js';
+import { TRENDS_RANGES, buildTrends } from './trends.js';
 
 /** The workbook row for a client, or null. Also null (not an error) if the table is not there yet. */
 export async function getClientWorkbook(clientUserId) {
@@ -106,6 +107,8 @@ export async function ensureClientWorkbook(partnerId, clientRecord) {
 const SCREENS = {
   'game-plan': { ranges: GAME_PLAN_RANGES, build: buildGamePlan },
   cash: { ranges: CASH_RANGES, build: buildCash },
+  // needsTab: a workbook made before this tab existed answers 'outdated', not an error
+  trends: { ranges: TRENDS_RANGES, build: buildTrends, needsTab: 'TRENDS' },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);
 
@@ -138,6 +141,7 @@ export async function readClientScreen(clientUserId, screen) {
     return { linked: true, stale: false, readAt, plan };
   } catch (err) {
     if (saved) return { linked: true, stale: true, readAt: saved.readAt, plan: saved.plan, error: err.message };
+    if (def.needsTab && (err.status === 404 || err.code === 'ItemNotFound')) return { linked: true, outdated: true };
     throw err;
   }
 }

@@ -3,6 +3,7 @@ import { WorkbookIcon } from './Icons.jsx';
 const NOTICES = {
   'not-linked': ['Sample numbers.', 'Your own numbers show here once your Profit System workbook is connected.'],
   empty: ['Sample numbers.', 'Your workbook is set up. Your own numbers show here once they are in it.'],
+  outdated: ['Sample numbers.', 'Your workbook needs an update before this page can show your own numbers. Your CFO will take care of it.'],
   unreachable: ['Sample numbers.', 'Your workbook could not be reached just now. Try again in a minute.'],
   stale: ['These are your last saved numbers.', 'Your workbook could not be reached just now.'],
 };

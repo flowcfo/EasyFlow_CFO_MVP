@@ -1,0 +1,1069 @@
+{
+ "isSample": false,
+ "empty": false,
+ "businessName": "Northfield Heating & Air (SAMPLE)",
+ "closedThrough": "2026-10-01",
+ "months": [
+  {
+   "month": "2024-11-01",
+   "revenue": {
+    "now": 4616750,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 2996265,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6489987545351167,
+    "ago": null
+   },
+   "profit": {
+    "now": 580447.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.12572632262955544,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.1937235191146311,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.3715209951275726,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 42.62112375533428,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.71239887910054,
+    "ago": null
+   }
+  },
+  {
+   "month": "2024-12-01",
+   "revenue": {
+    "now": 4632800,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3001553,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6478917717147298,
+    "ago": null
+   },
+   "profit": {
+    "now": 566183.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.12221183733379384,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.18863001919339759,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.3478100008760623,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 42.490840883352206,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.685502292871567,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-01-01",
+   "revenue": {
+    "now": 4648900,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3006599,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6467334208092237,
+    "ago": null
+   },
+   "profit": {
+    "now": 551263.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.11857923379724239,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.1833510222014975,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.3238532415004185,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 42.3464647887324,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.6574532782124445,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-02-01",
+   "revenue": {
+    "now": 4668050,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3014346,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6457398699671169,
+    "ago": null
+   },
+   "profit": {
+    "now": 539390.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.11554931930891917,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.17894097094361433,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.3036018879113755,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 41.9825348189415,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.6365632568134547,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-03-01",
+   "revenue": {
+    "now": 4689500,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3024058,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6448572342467214,
+    "ago": null
+   },
+   "profit": {
+    "now": 524033.00000000006,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.11174602836123256,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.1732880123330968,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.2859360932861743,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 40.50439324939727,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.594893241141468,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-04-01",
+   "revenue": {
+    "now": 4711750,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3034265,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6439783519923595,
+    "ago": null
+   },
+   "profit": {
+    "now": 511070.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.10846713004722239,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.16843288242786972,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.2688502255940444,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 40.178297139830505,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.5547741746271173,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-05-01",
+   "revenue": {
+    "now": 4733350,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3043253,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6429385107798916,
+    "ago": null
+   },
+   "profit": {
+    "now": 495743,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.10473406783778931,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.16289904257056512,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.249707074492897,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 39.81231030873888,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.5109230887450353,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-06-01",
+   "revenue": {
+    "now": 4753550,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3050287,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6416861082769719,
+    "ago": null
+   },
+   "profit": {
+    "now": 475535,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.10003786643666313,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.15589844496599828,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.2276901391992756,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 39.43996638220843,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.4517724700413153,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-07-01",
+   "revenue": {
+    "now": 4773100,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3056103,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6402763403238985,
+    "ago": null
+   },
+   "profit": {
+    "now": 453462,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.09500366638033982,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.14837916130444556,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.2038674551092523,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 39.28152956298201,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.3896301139282414,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-08-01",
+   "revenue": {
+    "now": 4794950,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3063885,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6389816369305207,
+    "ago": null
+   },
+   "profit": {
+    "now": 433888,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.0904885348126675,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.14161367022587337,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.1826211528433554,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 39.17009716185119,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.333562917418003,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-09-01",
+   "revenue": {
+    "now": 4821350,
+    "ago": null,
+    "change": null
+   },
+   "grossMargin": {
+    "now": 3075839,
+    "ago": null,
+    "change": null
+   },
+   "grossMarginPct": {
+    "now": 0.6379621890134506,
+    "ago": null
+   },
+   "profit": {
+    "now": 419367.0000000001,
+    "ago": null,
+    "change": null
+   },
+   "profitToRevenue": {
+    "now": 0.08698123969427653,
+    "ago": null
+   },
+   "profitToGrossMargin": {
+    "now": 0.13634231180500675,
+    "ago": null
+   },
+   "laborRatio": {
+    "now": 2.1664820083127956,
+    "ago": null
+   },
+   "marketingRatio": {
+    "now": 38.865794794035885,
+    "ago": null
+   },
+   "managementRatio": {
+    "now": 3.2891692370025094,
+    "ago": null
+   }
+  },
+  {
+   "month": "2025-10-01",
+   "revenue": {
+    "now": 4850000,
+    "ago": 4600000,
+    "change": 0.05434782608695654
+   },
+   "grossMargin": {
+    "now": 3090000,
+    "ago": 2990000,
+    "change": 0.03344481605351168
+   },
+   "grossMarginPct": {
+    "now": 0.6371134020618556,
+    "ago": 0.65
+   },
+   "profit": {
+    "now": 408000.00000000006,
+    "ago": 593000.0000000001,
+    "change": -185000.00000000006
+   },
+   "profitToRevenue": {
+    "now": 0.0841237113402062,
+    "ago": 0.1289130434782609
+   },
+   "profitToGrossMargin": {
+    "now": 0.13203883495145632,
+    "ago": 0.19832775919732445
+   },
+   "laborRatio": {
+    "now": 2.1533101045296172,
+    "ago": 2.3939151321056844
+   },
+   "marketingRatio": {
+    "now": 38.625,
+    "ago": 42.714285714285715
+   },
+   "managementRatio": {
+    "now": 3.251473477406681,
+    "ago": 3.736051502145924
+   }
+  },
+  {
+   "month": "2025-11-01",
+   "revenue": {
+    "now": 4859250,
+    "ago": 4616750,
+    "change": 0.052526127687225754
+   },
+   "grossMargin": {
+    "now": 3089595,
+    "ago": 2996265,
+    "change": 0.031148780231388118
+   },
+   "grossMarginPct": {
+    "now": 0.635817255749344,
+    "ago": 0.6489987545351167
+   },
+   "profit": {
+    "now": 389810.0000000001,
+    "ago": 580447.0000000001,
+    "change": -190637
+   },
+   "profitToRevenue": {
+    "now": 0.08022019859031745,
+    "ago": 0.12572632262955544
+   },
+   "profitToGrossMargin": {
+    "now": 0.12616864022630803,
+    "ago": 0.1937235191146311
+   },
+   "laborRatio": {
+    "now": 2.1328497779888664,
+    "ago": 2.3715209951275726
+   },
+   "marketingRatio": {
+    "now": 38.51162355874104,
+    "ago": 42.62112375533428
+   },
+   "managementRatio": {
+    "now": 3.219900362798712,
+    "ago": 3.71239887910054
+   }
+  },
+  {
+   "month": "2025-12-01",
+   "revenue": {
+    "now": 4866800,
+    "ago": 4632800,
+    "change": 0.05050941115524088
+   },
+   "grossMargin": {
+    "now": 3087443,
+    "ago": 3001553,
+    "change": 0.028615186871596032
+   },
+   "grossMarginPct": {
+    "now": 0.6343887153776608,
+    "ago": 0.6478917717147298
+   },
+   "profit": {
+    "now": 369174,
+    "ago": 566183.0000000001,
+    "change": -197009.00000000012
+   },
+   "profitToRevenue": {
+    "now": 0.07585559299745212,
+    "ago": 0.12221183733379384
+   },
+   "profitToGrossMargin": {
+    "now": 0.1195727338124137,
+    "ago": 0.18863001919339759
+   },
+   "laborRatio": {
+    "now": 2.110782039528243,
+    "ago": 2.3478100008760623
+   },
+   "marketingRatio": {
+    "now": 38.362860337972165,
+    "ago": 42.490840883352206
+   },
+   "managementRatio": {
+    "now": 3.1839082261737275,
+    "ago": 3.685502292871567
+   }
+  },
+  {
+   "month": "2026-01-01",
+   "revenue": {
+    "now": 4873900,
+    "ago": 4648900,
+    "change": 0.04839854589257664
+   },
+   "grossMargin": {
+    "now": 3084649,
+    "ago": 3006599,
+    "change": 0.02595956427844226
+   },
+   "grossMarginPct": {
+    "now": 0.6328913190668664,
+    "ago": 0.6467334208092237
+   },
+   "profit": {
+    "now": 347256.0000000001,
+    "ago": 551263.0000000001,
+    "change": -204007
+   },
+   "profitToRevenue": {
+    "now": 0.07124807648905396,
+    "ago": 0.11857923379724239
+   },
+   "profitToGrossMargin": {
+    "now": 0.11257553128411048,
+    "ago": 0.1833510222014975
+   },
+   "laborRatio": {
+    "now": 2.0882577142315557,
+    "ago": 2.3238532415004185
+   },
+   "marketingRatio": {
+    "now": 38.19998761609907,
+    "ago": 42.3464647887324
+   },
+   "managementRatio": {
+    "now": 3.146136487737477,
+    "ago": 3.6574532782124445
+   }
+  },
+  {
+   "month": "2026-02-01",
+   "revenue": {
+    "now": 4885550,
+    "ago": 4668050,
+    "change": 0.046593331262518634
+   },
+   "grossMargin": {
+    "now": 3085630,
+    "ago": 3014346,
+    "change": 0.023648247414198575
+   },
+   "grossMarginPct": {
+    "now": 0.6315829333442499,
+    "ago": 0.6457398699671169
+   },
+   "profit": {
+    "now": 323064.00000000006,
+    "ago": 539390.0000000001,
+    "change": -216326.00000000006
+   },
+   "profitToRevenue": {
+    "now": 0.06612643407599965,
+    "ago": 0.11554931930891917
+   },
+   "profitToGrossMargin": {
+    "now": 0.10469952651484464,
+    "ago": 0.17894097094361433
+   },
+   "laborRatio": {
+    "now": 2.069564762474547,
+    "ago": 2.3036018879113755
+   },
+   "marketingRatio": {
+    "now": 37.872108008591596,
+    "ago": 41.9825348189415
+   },
+   "managementRatio": {
+    "now": 3.0822461120968594,
+    "ago": 3.6365632568134547
+   }
+  },
+  {
+   "month": "2026-03-01",
+   "revenue": {
+    "now": 4900500,
+    "ago": 4689500,
+    "change": 0.044994135835376925
+   },
+   "grossMargin": {
+    "now": 3089282,
+    "ago": 3024058,
+    "change": 0.021568369389740605
+   },
+   "grossMarginPct": {
+    "now": 0.6304013876135088,
+    "ago": 0.6448572342467214
+   },
+   "profit": {
+    "now": 306265.0000000001,
+    "ago": 524033.00000000006,
+    "change": -217767.99999999994
+   },
+   "profitToRevenue": {
+    "now": 0.06249668401183555,
+    "ago": 0.11174602836123256
+   },
+   "profitToGrossMargin": {
+    "now": 0.09913792266293596,
+    "ago": 0.1732880123330968
+   },
+   "laborRatio": {
+    "now": 2.053520945131659,
+    "ago": 2.2859360932861743
+   },
+   "marketingRatio": {
+    "now": 37.7339929155979,
+    "ago": 40.50439324939727
+   },
+   "managementRatio": {
+    "now": 3.0453936686362124,
+    "ago": 3.594893241141468
+   }
+  },
+  {
+   "month": "2026-04-01",
+   "revenue": {
+    "now": 4916250,
+    "ago": 4711750,
+    "change": 0.043402132965458584
+   },
+   "grossMargin": {
+    "now": 3093395,
+    "ago": 3034265,
+    "change": 0.019487421171189734
+   },
+   "grossMarginPct": {
+    "now": 0.6292184083396898,
+    "ago": 0.6439783519923595
+   },
+   "profit": {
+    "now": 289597.00000000006,
+    "ago": 511070.0000000001,
+    "change": -221473.00000000006
+   },
+   "profitToRevenue": {
+    "now": 0.058906076786168333,
+    "ago": 0.10846713004722239
+   },
+   "profitToGrossMargin": {
+    "now": 0.09361785352339422,
+    "ago": 0.16843288242786972
+   },
+   "laborRatio": {
+    "now": 2.03795729598324,
+    "ago": 2.2688502255940444
+   },
+   "marketingRatio": {
+    "now": 37.6028079985413,
+    "ago": 40.178297139830505
+   },
+   "managementRatio": {
+    "now": 3.009698629927639,
+    "ago": 3.5547741746271173
+   }
+  },
+  {
+   "month": "2026-05-01",
+   "revenue": {
+    "now": 4929850,
+    "ago": 4733350,
+    "change": 0.04151393833120309
+   },
+   "grossMargin": {
+    "now": 3095119,
+    "ago": 3043253,
+    "change": 0.017042947135844422
+   },
+   "grossMarginPct": {
+    "now": 0.6278322869864195,
+    "ago": 0.6429385107798916
+   },
+   "profit": {
+    "now": 269698,
+    "ago": 495743,
+    "change": -226045
+   },
+   "profitToRevenue": {
+    "now": 0.05470714119090844,
+    "ago": 0.10473406783778931
+   },
+   "profitToGrossMargin": {
+    "now": 0.08713655274643721,
+    "ago": 0.16289904257056512
+   },
+   "laborRatio": {
+    "now": 2.0199698484591395,
+    "ago": 2.249707074492897
+   },
+   "marketingRatio": {
+    "now": 37.42360195876912,
+    "ago": 39.81231030873888
+   },
+   "managementRatio": {
+    "now": 2.968235307524007,
+    "ago": 3.5109230887450353
+   }
+  },
+  {
+   "month": "2026-06-01",
+   "revenue": {
+    "now": 4940050,
+    "ago": 4753550,
+    "change": 0.0392338357648494
+   },
+   "grossMargin": {
+    "now": 3093349,
+    "ago": 3050287,
+    "change": 0.014117360104147547
+   },
+   "grossMarginPct": {
+    "now": 0.6261776702664953,
+    "ago": 0.6416861082769719
+   },
+   "profit": {
+    "now": 246168,
+    "ago": 475535,
+    "change": -229367
+   },
+   "profitToRevenue": {
+    "now": 0.04983107458426534,
+    "ago": 0.10003786643666313
+   },
+   "profitToGrossMargin": {
+    "now": 0.07957976936970254,
+    "ago": 0.15589844496599828
+   },
+   "laborRatio": {
+    "now": 1.9986386496852162,
+    "ago": 2.2276901391992756
+   },
+   "marketingRatio": {
+    "now": 37.04387761211903,
+    "ago": 39.43996638220843
+   },
+   "managementRatio": {
+    "now": 2.9260822154321486,
+    "ago": 3.4517724700413153
+   }
+  },
+  {
+   "month": "2026-07-01",
+   "revenue": {
+    "now": 4948100,
+    "ago": 4773100,
+    "change": 0.03666380339821074
+   },
+   "grossMargin": {
+    "now": 3089189,
+    "ago": 3056103,
+    "change": 0.01082620579214777
+   },
+   "grossMarginPct": {
+    "now": 0.6243182231563631,
+    "ago": 0.6402763403238985
+   },
+   "profit": {
+    "now": 219404.00000000003,
+    "ago": 453462,
+    "change": -234057.99999999997
+   },
+   "profitToRevenue": {
+    "now": 0.044341060204927146,
+    "ago": 0.09500366638033982
+   },
+   "profitToGrossMargin": {
+    "now": 0.07102317145373754,
+    "ago": 0.14837916130444556
+   },
+   "laborRatio": {
+    "now": 1.975109011163255,
+    "ago": 2.2038674551092523
+   },
+   "marketingRatio": {
+    "now": 36.84184853905784,
+    "ago": 39.28152956298201
+   },
+   "managementRatio": {
+    "now": 2.878052600690298,
+    "ago": 3.3896301139282414
+   }
+  },
+  {
+   "month": "2026-08-01",
+   "revenue": {
+    "now": 4959450,
+    "ago": 4794950,
+    "change": 0.034306927079531535
+   },
+   "grossMargin": {
+    "now": 3087699,
+    "ago": 3063885,
+    "change": 0.007772484933344481
+   },
+   "grossMarginPct": {
+    "now": 0.622588996763754,
+    "ago": 0.6389816369305207
+   },
+   "profit": {
+    "now": 196101,
+    "ago": 433888,
+    "change": -237787
+   },
+   "profitToRevenue": {
+    "now": 0.039540876508483806,
+    "ago": 0.0904885348126675
+   },
+   "profitToGrossMargin": {
+    "now": 0.0635104004632576,
+    "ago": 0.14161367022587337
+   },
+   "laborRatio": {
+    "now": 1.9542361628427292,
+    "ago": 2.1826211528433554
+   },
+   "marketingRatio": {
+    "now": 36.68625913384423,
+    "ago": 39.17009716185119
+   },
+   "managementRatio": {
+    "now": 2.8360834593651014,
+    "ago": 3.333562917418003
+   }
+  },
+  {
+   "month": "2026-09-01",
+   "revenue": {
+    "now": 4977850,
+    "ago": 4821350,
+    "change": 0.03245978823358597
+   },
+   "grossMargin": {
+    "now": 3092193,
+    "ago": 3075839,
+    "change": 0.005316923284996333
+   },
+   "grossMarginPct": {
+    "now": 0.6211904737989292,
+    "ago": 0.6379621890134506
+   },
+   "profit": {
+    "now": 180054.99999999997,
+    "ago": 419367.0000000001,
+    "change": -239312.00000000015
+   },
+   "profitToRevenue": {
+    "now": 0.03617123858694014,
+    "ago": 0.08698123969427653
+   },
+   "profitToGrossMargin": {
+    "now": 0.05822890097739694,
+    "ago": 0.13634231180500675
+   },
+   "laborRatio": {
+    "now": 1.9388576878245207,
+    "ago": 2.1664820083127956
+   },
+   "marketingRatio": {
+    "now": 36.54858459901897,
+    "ago": 38.865794794035885
+   },
+   "managementRatio": {
+    "now": 2.8076563923901103,
+    "ago": 3.2891692370025094
+   }
+  },
+  {
+   "month": "2026-10-01",
+   "revenue": {
+    "now": 5000000,
+    "ago": 4850000,
+    "change": 0.030927835051546282
+   },
+   "grossMargin": {
+    "now": 3100000,
+    "ago": 3090000,
+    "change": 0.003236245954692629
+   },
+   "grossMarginPct": {
+    "now": 0.62,
+    "ago": 0.6371134020618556
+   },
+   "profit": {
+    "now": 168000,
+    "ago": 408000.00000000006,
+    "change": -240000.00000000006
+   },
+   "profitToRevenue": {
+    "now": 0.0336,
+    "ago": 0.0841237113402062
+   },
+   "profitToGrossMargin": {
+    "now": 0.05419354838709677,
+    "ago": 0.13203883495145632
+   },
+   "laborRatio": {
+    "now": 1.926662523306402,
+    "ago": 2.1533101045296172
+   },
+   "marketingRatio": {
+    "now": 36.470588235294116,
+    "ago": 38.625
+   },
+   "managementRatio": {
+    "now": 2.7869158878504683,
+    "ago": 3.251473477406681
+   }
+  }
+ ],
+ "years": [
+  {
+   "label": "12 mo. ending Oct 2024",
+   "isPlan": false,
+   "revenue": 4600000,
+   "grossMargin": 2990000,
+   "grossMarginPct": 0.65,
+   "laborRatio": 2.3939151321056844,
+   "managementRatio": 3.736051502145924,
+   "profit": 593000.0000000001,
+   "profitToRevenue": 0.1289130434782609
+  },
+  {
+   "label": "12 mo. ending Oct 2025",
+   "isPlan": false,
+   "revenue": 4850000,
+   "grossMargin": 3090000,
+   "grossMarginPct": 0.6371134020618556,
+   "laborRatio": 2.1533101045296172,
+   "managementRatio": 3.251473477406681,
+   "profit": 408000.00000000006,
+   "profitToRevenue": 0.0841237113402062
+  },
+  {
+   "label": "12 mo. ending Oct 2026",
+   "isPlan": false,
+   "revenue": 5000000,
+   "grossMargin": 3100000,
+   "grossMarginPct": 0.62,
+   "laborRatio": 1.926662523306402,
+   "managementRatio": 2.7869158878504683,
+   "profit": 168000,
+   "profitToRevenue": 0.0336
+  },
+  {
+   "label": "Plan: 12 mo. ending Oct 2027",
+   "isPlan": true,
+   "revenue": 5000000,
+   "grossMargin": 3100000,
+   "grossMarginPct": 0.62,
+   "laborRatio": 2.177113563924148,
+   "managementRatio": 3.132890331021172,
+   "profit": 353096.3270963268,
+   "profitToRevenue": 0.07061926541926536
+  }
+ ],
+ "marks": {
+  "profitFloor": 0.1,
+  "profitTarget": 0.2,
+  "laborPlan": 2.1771135639241486,
+  "marketingMin": 5,
+  "managementMin": 1
+ }
+}

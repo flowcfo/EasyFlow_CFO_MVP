@@ -21,6 +21,9 @@ export function ToolsIcon(props) {
 export function HomeIcon(props) {
   return <svg {...base} {...props}><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>;
 }
+export function TrendsIcon(props) {
+  return <svg {...base} {...props}><path d="M3 17l5-5 4 3 8-9" /><path d="M15 6h5v5" /></svg>;
+}
 export function TargetIcon(props) {
   return <svg {...base} {...props}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>;
 }
