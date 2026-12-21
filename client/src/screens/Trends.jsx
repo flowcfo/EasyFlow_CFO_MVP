@@ -308,7 +308,7 @@ export default function Trends() {
 
       <SectionHead title="Revenue compared with gross margin" note="Month by month, for 12 months of rolling 12 numbers" />
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CompareChart title="In dollars" what="The 12 months ending each month. The space between the lines is what materials cost."
+        <CompareChart title="In dollars" what="The 12 months ending each month. The space between the lines is your direct costs, not including labor."
           rows={rows} format={short} axisFormat={(n) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : short(n))}
           series={[{ label: 'Revenue', color: REVENUE, pick: (r) => r.revenue.now }, { label: 'Gross margin', color: MARGIN, pick: (r) => r.grossMargin.now }]} />
         <CompareChart title="Change from a year earlier" what="How much each one grew against the same 12 months a year before."
@@ -339,7 +339,7 @@ export default function Trends() {
       <div className="mb-4"><Legend /></div>
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <TrendChart title="Revenue" what="Sales for the 12 months" rows={rows} pick={(r) => r.revenue} format={short} />
-        <TrendChart title="Gross margin" what="Sales less materials, for the 12 months" rows={rows} pick={(r) => r.grossMargin} format={short} />
+        <TrendChart title="Gross margin" what="Sales minus direct costs, not including labor" rows={rows} pick={(r) => r.grossMargin} format={short} />
       </section>
 
       <SectionHead title="Profit" note="After paying you a market wage" />
