@@ -5,7 +5,9 @@ import {
   connectionStatus, copyTemplateTo, getSiteAndDrive, openSession, closeSession,
   writeRange, readRange, GraphError,
 } from '../integrations/sharepoint/graph.js';
-import { readClientScreen, SCREEN_NAMES } from '../workbook/clientWorkbooks.js';
+import {
+  readClientScreen, SCREEN_NAMES, unitEconomicsOn, setUnitEconomicsOn, saveUnitEconomics,
+} from '../workbook/clientWorkbooks.js';
 
 /**
  * Workbook routes, mounted at /workbook.
@@ -33,6 +35,35 @@ for (const screen of SCREEN_NAMES) {
   });
 }
 
+// Which extra screens this person's menu shows.
+router.get('/features', async (req, res, next) => {
+  try {
+    res.json({ unitEconomics: await unitEconomicsOn(req.user.id) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// The client's own Unit Economics: only once their CFO has turned it on.
+router.get('/unit-economics', async (req, res, next) => {
+  try {
+    if (!(await unitEconomicsOn(req.user.id))) return res.json({ off: true });
+    res.json(await readClientScreen(req.user.id, 'unit-economics'));
+  } catch (err) {
+    sendGraphError(res, err, next);
+  }
+});
+
+router.put('/unit-economics', async (req, res, next) => {
+  try {
+    if (!(await unitEconomicsOn(req.user.id))) return res.status(403).json({ error: 'This page is not turned on for you.' });
+    res.json(await saveUnitEconomics(req.user.id, req.body?.months));
+  } catch (err) {
+    if (err.status && !(err instanceof GraphError)) return res.status(err.status).json({ error: err.message });
+    sendGraphError(res, err, next);
+  }
+});
+
 // ---------------------------------------------------------------- CFO only below
 const cfo = Router();
 cfo.use(partnerGuard);
@@ -48,6 +79,36 @@ for (const screen of SCREEN_NAMES) {
     }
   });
 }
+
+cfo.get('/client/:clientId/unit-economics', partnerClientAccess, async (req, res, next) => {
+  try {
+    const [data, on] = await Promise.all([
+      readClientScreen(req.params.clientId, 'unit-economics'),
+      unitEconomicsOn(req.params.clientId),
+    ]);
+    res.json({ ...data, clientCanSee: on });
+  } catch (err) {
+    sendGraphError(res, err, next);
+  }
+});
+
+cfo.put('/client/:clientId/unit-economics', partnerClientAccess, async (req, res, next) => {
+  try {
+    res.json(await saveUnitEconomics(req.params.clientId, req.body?.months));
+  } catch (err) {
+    if (err.status && !(err instanceof GraphError)) return res.status(err.status).json({ error: err.message });
+    sendGraphError(res, err, next);
+  }
+});
+
+cfo.put('/client/:clientId/unit-economics/switch', partnerClientAccess, async (req, res, next) => {
+  try {
+    res.json(await setUnitEconomicsOn(req.params.clientId, req.body?.on === true));
+  } catch (err) {
+    if (err.status && !(err instanceof GraphError)) return res.status(err.status).json({ error: err.message });
+    sendGraphError(res, err, next);
+  }
+});
 
 // Can the portal sign in to Microsoft, see the EasyFlow Clients site and find the template?
 cfo.get('/status', async (_req, res, next) => {

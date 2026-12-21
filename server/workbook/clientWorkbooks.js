@@ -11,6 +11,7 @@ import {
 import { GAME_PLAN_RANGES, buildGamePlan } from './gamePlan.js';
 import { CASH_RANGES, buildCash } from './cash.js';
 import { TRENDS_RANGES, buildTrends } from './trends.js';
+import { UNIT_ECONOMICS_RANGES, buildUnitEconomics, unitEconomicsWrites } from './unitEconomics.js';
 
 /** The workbook row for a client, or null. Also null (not an error) if the table is not there yet. */
 export async function getClientWorkbook(clientUserId) {
@@ -111,6 +112,8 @@ const SCREENS = {
   trends: { ranges: TRENDS_RANGES, build: buildTrends, needsTab: 'TRENDS' },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);
+// Not in SCREEN_NAMES: clients only see it when their CFO turns it on, so it has its own routes.
+SCREENS['unit-economics'] = { ranges: UNIT_ECONOMICS_RANGES, build: buildUnitEconomics };
 
 /**
  * One screen for a client, read live from their workbook. If Excel cannot be reached,
@@ -129,6 +132,7 @@ export async function readClientScreen(clientUserId, screen) {
     const list = Object.entries(def.ranges).map(([key, r]) => ({ key, ...r }));
     const values = await readRanges(wb.drive_id, wb.item_id, list);
     const plan = def.build(values);
+    if (plan.outdated) return { linked: true, outdated: true };
     const readAt = new Date().toISOString();
     // Saving the last good read is a convenience: never fail the screen over it.
     const { error } = await supabaseAdmin
@@ -147,3 +151,33 @@ export async function readClientScreen(clientUserId, screen) {
 }
 
 export const readClientGamePlan = (clientUserId) => readClientScreen(clientUserId, 'game-plan');
+
+/** Has the CFO turned Unit Economics on for this client? Off until they do. */
+export async function unitEconomicsOn(clientUserId) {
+  const wb = await getClientWorkbook(clientUserId);
+  return wb?.unit_economics_on === true;
+}
+
+export async function setUnitEconomicsOn(clientUserId, on) {
+  const wb = await getClientWorkbook(clientUserId);
+  if (!wb) throw Object.assign(new Error('This client has no workbook yet.'), { status: 409 });
+  const { error } = await supabaseAdmin.from('client_workbooks').update({ unit_economics_on: on === true }).eq('id', wb.id);
+  if (error) throw new Error(`Could not save the switch: ${error.message}`);
+  return { on: on === true };
+}
+
+/** Write leads, new customers and their revenue into the client's workbook. */
+export async function saveUnitEconomics(clientUserId, entries) {
+  const wb = await getClientWorkbook(clientUserId);
+  if (!wb) throw Object.assign(new Error('This client has no workbook yet.'), { status: 409 });
+  const list = ['labels', 'dates', 'closed'].map((key) => ({ key, ...UNIT_ECONOMICS_RANGES[key] }));
+  const writes = unitEconomicsWrites(await readRanges(wb.drive_id, wb.item_id, list), entries);
+  let sessionId = null;
+  try {
+    sessionId = await openSession(wb.drive_id, wb.item_id, { persist: true });
+    for (const w of writes) await writeRange(wb.drive_id, wb.item_id, w.sheet, w.address, w.values, sessionId);
+  } finally {
+    await closeSession(wb.drive_id, wb.item_id, sessionId);
+  }
+  return { saved: writes.length };
+}

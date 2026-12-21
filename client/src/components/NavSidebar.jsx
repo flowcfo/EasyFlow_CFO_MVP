@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { NavLink, useNavigate, useLocation, matchPath } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
+import { api } from '../utils/api.js';
 import {
   GamePlanIcon, CashIcon, ToolsIcon, HomeIcon, TrendsIcon, TargetIcon, PencilIcon,
   ClientsIcon, BrushIcon, ArrowLeftIcon,
@@ -12,6 +14,8 @@ export const CLIENT_SECTIONS = [
   { path: 'tools', label: 'Tools', Icon: ToolsIcon },
   { path: 'dashboard', label: 'Home', Icon: HomeIcon },
   { path: 'trends', label: 'Trends', Icon: TrendsIcon },
+  // only in a client's menu once their CFO turns it on
+  { path: 'unit-economics', label: 'Unit Economics', Icon: TrendsIcon, feature: 'unitEconomics' },
   { path: 'target-vs-actual', label: 'Target vs. Actual', Icon: TargetIcon },
   { path: 'input', label: 'Enter this month', Icon: PencilIcon },
 ];
@@ -46,6 +50,17 @@ export default function NavSidebar() {
   const screenBase = workbenchClientId ? `/partner/client/${workbenchClientId}` : '/app';
   const showClientSections = !isPartner || Boolean(workbenchClientId) || location.pathname.startsWith('/app');
 
+  const [features, setFeatures] = useState({});
+  useEffect(() => {
+    // Local design preview shows everything.
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('devpreview')) {
+      setFeatures({ unitEconomics: true });
+      return;
+    }
+    api.get('/workbook/features').then(setFeatures).catch(() => setFeatures({}));
+  }, [user?.id]);
+  const sections = CLIENT_SECTIONS.filter((s) => !s.feature || workbenchClientId || features[s.feature]);
+
   return (
     <nav
       aria-label="Main"
@@ -75,7 +90,7 @@ export default function NavSidebar() {
           {workbenchClientId && (
             <p className="eyebrow hidden px-3.5 pb-1 pt-4 text-ember md:block">Client workbench</p>
           )}
-          {CLIENT_SECTIONS.map(({ path, label, Icon }) => (
+          {sections.map(({ path, label, Icon }) => (
             <NavLink key={path} to={`${screenBase}/${path}`} className={itemClass}>
               {({ isActive }) => (<><Icon className={iconClass(isActive)} />{label}</>)}
             </NavLink>

@@ -30,6 +30,7 @@ import ToolsHub from './screens/ToolsHub.jsx';
 import { TargetVsActualSection } from './screens/ComingWithWorkbook.jsx';
 import Cash from './screens/Cash.jsx';
 import Trends from './screens/Trends.jsx';
+import UnitEconomics from './screens/UnitEconomics.jsx';
 
 import PartnerDashboard from './partner/PartnerDashboard.jsx';
 import WhiteLabelSettings from './partner/WhiteLabelSettings.jsx';
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="game-plan" element={<GamePlan />} />
           <Route path="cash" element={<Cash />} />
           <Route path="trends" element={<Trends />} />
+          <Route path="unit-economics" element={<UnitEconomics />} />
           <Route path="tools" element={<ToolsHub />} />
           <Route path="target-vs-actual" element={<TargetVsActualSection />} />
           {/* Free tier: Screens 1-3 */}
@@ -125,6 +127,7 @@ export default function App() {
             <Route path="game-plan" element={<GamePlan />} />
             <Route path="cash" element={<Cash />} />
           <Route path="trends" element={<Trends />} />
+          <Route path="unit-economics" element={<UnitEconomics />} />
             <Route path="tools" element={<ToolsHub />} />
             <Route path="target-vs-actual" element={<TargetVsActualSection />} />
             <Route path="input" element={<InputEngine />} />
