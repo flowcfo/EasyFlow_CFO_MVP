@@ -3,7 +3,8 @@
  *
  * Excel is the master: this only picks cells. TRENDS holds the last 24 months, each with its rolling 12 months
  * and the same 12 months a year earlier (a blank cell means that year is not complete on INPUT). YEARLY holds
- * whole fiscal years. Nothing is added up or divided here.
+ * whole fiscal years, and INPUT holds each month's own revenue and gross margin. Nothing is added up or
+ * divided here.
  */
 import { num, text, excelDateToIso, reader } from './cells.js';
 
@@ -13,6 +14,7 @@ export const TRENDS_RANGES = {
   plan: { sheet: 'PROFIT_TARGET', address: 'B8:B8' },           // labor ratio in this year's plan
   trends: { sheet: 'TRENDS', address: 'A6:V29' },               // 24 months of rolling 12, year over year
   yearly: { sheet: 'YEARLY', address: 'A3:G17' },               // fiscal years B:F, plan year G
+  input: { sheet: 'INPUT', address: 'B3:BI19' },                // every month on the workbook: row 3 month, 10 revenue, 19 gross margin
 };
 
 const val = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);   // a blank cell stays blank
@@ -65,9 +67,21 @@ export function buildTrends(v) {
     });
   }
 
+  // Each month's own revenue and gross margin, from the first month with sales through the closed month.
+  const closed = excelDateToIso(v.rolling?.[0]?.[0]);
+  const [dates = [], , , , , , , revenueRow = [], , , , , , , , , grossMarginRow = []] = v.input || [];
+  const monthly = [];
+  dates.forEach((serial, i) => {
+    const month = excelDateToIso(serial);
+    if (!month || (closed && month > closed)) return;
+    if (!monthly.length && num(revenueRow[i]) === 0) return;          // history starts at the first month with sales
+    monthly.push({ month, revenue: num(revenueRow[i]), grossMargin: num(grossMarginRow[i]) });
+  });
+
   return {
     isSample: false,
     empty: !months.some((m) => m.revenue.now != null),
+    monthly,
     businessName: text(as('B3')),
     closedThrough: excelDateToIso(v.rolling?.[0]?.[0]),
     months,

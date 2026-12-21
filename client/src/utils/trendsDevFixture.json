@@ -1,6 +1,188 @@
 {
  "isSample": false,
  "empty": false,
+ "monthly": [
+  {
+   "month": "2023-11-01",
+   "revenue": 342000,
+   "grossMargin": 222300
+  },
+  {
+   "month": "2023-12-01",
+   "revenue": 383200,
+   "grossMargin": 249080
+  },
+  {
+   "month": "2024-01-01",
+   "revenue": 404400,
+   "grossMargin": 262860
+  },
+  {
+   "month": "2024-02-01",
+   "revenue": 345600,
+   "grossMargin": 224640
+  },
+  {
+   "month": "2024-03-01",
+   "revenue": 306800,
+   "grossMargin": 199420
+  },
+  {
+   "month": "2024-04-01",
+   "revenue": 308000,
+   "grossMargin": 200200
+  },
+  {
+   "month": "2024-05-01",
+   "revenue": 370400,
+   "grossMargin": 240760
+  },
+  {
+   "month": "2024-06-01",
+   "revenue": 452800,
+   "grossMargin": 294320
+  },
+  {
+   "month": "2024-07-01",
+   "revenue": 515200,
+   "grossMargin": 334880
+  },
+  {
+   "month": "2024-08-01",
+   "revenue": 476400,
+   "grossMargin": 309660
+  },
+  {
+   "month": "2024-09-01",
+   "revenue": 377600,
+   "grossMargin": 245440
+  },
+  {
+   "month": "2024-10-01",
+   "revenue": 317600,
+   "grossMargin": 206440
+  },
+  {
+   "month": "2024-11-01",
+   "revenue": 358750,
+   "grossMargin": 228565
+  },
+  {
+   "month": "2024-12-01",
+   "revenue": 399250,
+   "grossMargin": 254368
+  },
+  {
+   "month": "2025-01-01",
+   "revenue": 420500,
+   "grossMargin": 267906
+  },
+  {
+   "month": "2025-02-01",
+   "revenue": 364750,
+   "grossMargin": 232387
+  },
+  {
+   "month": "2025-03-01",
+   "revenue": 328250,
+   "grossMargin": 209132
+  },
+  {
+   "month": "2025-04-01",
+   "revenue": 330250,
+   "grossMargin": 210407
+  },
+  {
+   "month": "2025-05-01",
+   "revenue": 392000,
+   "grossMargin": 249748
+  },
+  {
+   "month": "2025-06-01",
+   "revenue": 473000,
+   "grossMargin": 301354
+  },
+  {
+   "month": "2025-07-01",
+   "revenue": 534750,
+   "grossMargin": 340696
+  },
+  {
+   "month": "2025-08-01",
+   "revenue": 498250,
+   "grossMargin": 317442
+  },
+  {
+   "month": "2025-09-01",
+   "revenue": 404000,
+   "grossMargin": 257394
+  },
+  {
+   "month": "2025-10-01",
+   "revenue": 346250,
+   "grossMargin": 220601
+  },
+  {
+   "month": "2025-11-01",
+   "revenue": 368000,
+   "grossMargin": 228160
+  },
+  {
+   "month": "2025-12-01",
+   "revenue": 406800,
+   "grossMargin": 252216
+  },
+  {
+   "month": "2026-01-01",
+   "revenue": 427600,
+   "grossMargin": 265112
+  },
+  {
+   "month": "2026-02-01",
+   "revenue": 376400,
+   "grossMargin": 233368
+  },
+  {
+   "month": "2026-03-01",
+   "revenue": 343200,
+   "grossMargin": 212784
+  },
+  {
+   "month": "2026-04-01",
+   "revenue": 346000,
+   "grossMargin": 214520
+  },
+  {
+   "month": "2026-05-01",
+   "revenue": 405600,
+   "grossMargin": 251472
+  },
+  {
+   "month": "2026-06-01",
+   "revenue": 483200,
+   "grossMargin": 299584
+  },
+  {
+   "month": "2026-07-01",
+   "revenue": 542800,
+   "grossMargin": 336536
+  },
+  {
+   "month": "2026-08-01",
+   "revenue": 509600,
+   "grossMargin": 315952
+  },
+  {
+   "month": "2026-09-01",
+   "revenue": 422400,
+   "grossMargin": 261888
+  },
+  {
+   "month": "2026-10-01",
+   "revenue": 368400,
+   "grossMargin": 228408
+  }
+ ],
  "businessName": "Northfield Heating & Air (SAMPLE)",
  "closedThrough": "2026-10-01",
  "months": [
