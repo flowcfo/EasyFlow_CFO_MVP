@@ -28,6 +28,8 @@ const AGO = '#8A94A6';
 // Two measures side by side: revenue in cobalt, gross margin in flame (checked for color-blind separation).
 const REVENUE = '#1456D6';
 const MARGIN = '#F05001';
+// Month by month: this year is cobalt; each earlier year is a lighter gray, dashed, and named in the legend.
+const YEAR_COLORS = ['#1456D6', '#5B6577', '#8A94A6', '#A9B1BF', '#C2C8D3'];
 
 // ---------- pieces ----------
 function SectionHead({ title, note }) {
@@ -163,7 +165,7 @@ function TrendChart({ title, what, rows, pick, format, marks = [] }) {
  * Two or more measures on one chart, month by month, sharing one number scale (so they must be in the same
  * unit). Each line is named in the legend and labeled with its latest value at the right end.
  */
-function CompareChart({ title, what, rows, series, format, axisFormat = format }) {
+function CompareChart({ title, what, rows, series, format, axisFormat = format, tip = (iso) => `12 months ending ${monthLong(iso)}`, xLabel = monthLabel }) {
   const [hover, setHover] = useState(null);
   const pts = rows.map((r) => ({ month: r.month, values: series.map((sr) => sr.pick(r)) }));
   const all = pts.flatMap((p) => p.values).filter(has);
@@ -217,7 +219,7 @@ function CompareChart({ title, what, rows, series, format, axisFormat = format }
       <div className="mt-2 flex flex-wrap gap-5 text-sm text-slate">
         {series.map((sr) => (
           <span key={sr.label} className="flex items-center gap-2">
-            <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={sr.color} strokeWidth="3" strokeLinecap="round" /></svg>
+            <svg width="24" height="8" aria-hidden="true"><line x1="0" y1="4" x2="24" y2="4" stroke={sr.color} strokeWidth={sr.width || 3} strokeDasharray={sr.dash} strokeLinecap="round" /></svg>
             {sr.label}
           </span>
         ))}
@@ -235,9 +237,9 @@ function CompareChart({ title, what, rows, series, format, axisFormat = format }
           ))}
           {lo < 0 && hi > 0 && <line x1={L} x2={W - Rr} y1={y(0)} y2={y(0)} stroke="#5B6577" strokeOpacity="0.5" />}
           {series.map((sr, k) => (
-            <path key={sr.label} d={path(k)} fill="none" stroke={sr.color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path key={sr.label} d={path(k)} fill="none" stroke={sr.color} strokeWidth={sr.width || 2.5} strokeDasharray={sr.dash} strokeLinecap="round" strokeLinejoin="round" />
           ))}
-          {series.map((sr, k) => ends[k] && (
+          {series.map((sr, k) => ends[k] && sr.endLabel !== false && (
             <g key={sr.label}>
               <circle cx={x(ends[k].i)} cy={y(ends[k].v)} r="4.5" fill={sr.color} stroke="#fff" strokeWidth="2" />
               <text x={x(ends[k].i) + 8} y={labelY[k]} fontSize="12" fontWeight="700" fill="#0E1B2E">{format(ends[k].v)}</text>
@@ -251,13 +253,13 @@ function CompareChart({ title, what, rows, series, format, axisFormat = format }
               ))}
             </g>
           )}
-          <text x={L} y={H - 6} fontSize="11" fill="#5B6577">{monthLabel(pts[0].month)}</text>
-          <text x={W - Rr} y={H - 6} fontSize="11" fill="#5B6577" textAnchor="end">{monthLabel(pts[pts.length - 1].month)}</text>
+          <text x={L} y={H - 6} fontSize="11" fill="#5B6577">{xLabel(pts[0].month)}</text>
+          <text x={W - Rr} y={H - 6} fontSize="11" fill="#5B6577" textAnchor="end">{xLabel(pts[pts.length - 1].month)}</text>
         </svg>
         {h && (
           <div className="pointer-events-none absolute top-0 z-10 rounded-[10px] bg-navy px-3 py-2 text-[13px] leading-5 text-white shadow-card"
                style={hover > pts.length / 2 ? { left: 0 } : { right: 0 }}>
-            <p className="font-bold">12 months ending {monthLong(h.month)}</p>
+            <p className="font-bold">{tip(h.month)}</p>
             {series.map((sr, k) => <p key={sr.label}>{sr.label}: <b>{show(h.values[k], format) || 'not enough months'}</b></p>)}
           </div>
         )}
@@ -277,9 +279,33 @@ function Td({ children, strong }) {
 export default function Trends() {
   const { clientId } = useParams();
   const { plan: data, loading, notice, readAt } = useWorkbookScreen('trends', clientId, SAMPLE_TRENDS);
+  const [yearsBack, setYearsBack] = useState(1);
   if (loading) return <WorkbookLoading />;
 
   const rows = data.months.slice(-12);
+  // Month by month: the last 12 months, each beside the same month one, two ... years earlier.
+  const monthly = data.monthly || [];
+  const byIso = new Map(monthly.map((m) => [m.month, m]));
+  const yearsAgo = (iso, k) => `${Number(iso.slice(0, 4)) - k}${iso.slice(4)}`;
+  const lastTwelve = monthly.slice(-12);
+  const maxBack = Math.min(9, lastTwelve.length ? Math.floor((monthly.length - 1) / 12) : 0);
+  const back = Math.min(yearsBack, maxBack);
+  const byMonth = lastTwelve.map((m) => ({
+    month: m.month,
+    revenue: Array.from({ length: back + 1 }, (_, k) => byIso.get(yearsAgo(m.month, k))?.revenue ?? null),
+    grossMargin: Array.from({ length: back + 1 }, (_, k) => byIso.get(yearsAgo(m.month, k))?.grossMargin ?? null),
+  }));
+  const span = (k) => (lastTwelve.length
+    ? `${monthLabel(yearsAgo(lastTwelve[0].month, k))} to ${monthLabel(yearsAgo(lastTwelve[lastTwelve.length - 1].month, k))}`
+    : '');
+  const yearLines = Array.from({ length: back + 1 }, (_, k) => ({
+    k,
+    label: span(k),
+    color: YEAR_COLORS[Math.min(k, YEAR_COLORS.length - 1)],
+    width: k === 0 ? 3 : 2,
+    dash: k === 0 ? undefined : k === 1 ? '6 4' : '2 4',
+    endLabel: k === 0,
+  }));
   const last = [...data.months].reverse().find((m) => has(m.revenue.now)) || data.months[data.months.length - 1];
   const { marks } = data;
   const dir = (c) => (!has(c) ? '' : Math.abs(c) < 0.0005 ? 'flat' : c > 0 ? `up ${pct(c)}` : `down ${pct(-c)}`);
@@ -306,39 +332,69 @@ export default function Trends() {
         <Stat label="Profit to revenue" big={show(last.profitToRevenue.now, pct)} sub={vs(last.profitToRevenue, pct)} />
       </section>
 
-      <SectionHead title="Revenue compared with gross margin" note="Month by month, for 12 months of rolling 12 numbers" />
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <CompareChart title="In dollars" what="The 12 months ending each month. The space between the lines is your direct costs, not including labor."
-          rows={rows} format={short} axisFormat={(n) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : short(n))}
-          series={[{ label: 'Revenue', color: REVENUE, pick: (r) => r.revenue.now }, { label: 'Gross margin', color: MARGIN, pick: (r) => r.grossMargin.now }]} />
-        <CompareChart title="Change from a year earlier" what="How much each one grew against the same 12 months a year before."
-          rows={rows} format={signedPct} axisFormat={(n) => `${(n * 100).toFixed(1)}%`}
-          series={[{ label: 'Revenue', color: REVENUE, pick: (r) => r.revenue.change }, { label: 'Gross margin', color: MARGIN, pick: (r) => r.grossMargin.change }]} />
-      </section>
-      <section className="mt-4 overflow-x-auto rounded-2xl bg-white shadow-card">
-        <table className="w-full min-w-[620px] border-collapse">
-          <thead>
-            <tr className="border-b border-line">
-              <Th left>12 months ending</Th><Th>Revenue</Th><Th>vs. year earlier</Th><Th>Gross margin</Th><Th>vs. year earlier</Th><Th>Gross margin %</Th><Th>A year earlier</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...rows].reverse().map((r, i) => (
-              <tr key={r.month} className={i ? 'border-t border-line' : 'bg-cream'}>
-                <th scope="row" className="whitespace-nowrap px-3 py-2 text-left text-[15px] font-bold text-navy">{monthLong(r.month)}</th>
-                <Td strong>{show(r.revenue.now, usd)}</Td><Td>{show(r.revenue.change, signedPct)}</Td>
-                <Td strong>{show(r.grossMargin.now, usd)}</Td><Td>{show(r.grossMargin.change, signedPct)}</Td>
-                <Td>{show(r.grossMarginPct.now, pct)}</Td><Td>{show(r.grossMarginPct.ago, pct)}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div className="mb-4 mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-heading text-[22px] font-bold leading-[30px] text-navy">Month by month</h2>
+          <p className="text-[15px] text-slate">What each month brought in, beside the same month in earlier years</p>
+        </div>
+        {maxBack > 0 && (
+          <label className="flex items-center gap-2 text-[15px] font-semibold text-navy">
+            Compare with
+            <select value={back} onChange={(e) => setYearsBack(Number(e.target.value))}
+              className="rounded-[10px] border border-line bg-white px-3 py-2 text-[15px] font-semibold text-navy outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/15">
+              {Array.from({ length: maxBack }, (_, k) => k + 1).map((n) => (
+                <option key={n} value={n}>{n === 1 ? 'the year before' : `the ${n} years before`}</option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {byMonth.length === 0 ? (
+        <p className="rounded-2xl bg-white p-[22px] text-slate shadow-card">Not enough months in your workbook yet to show this.</p>
+      ) : (
+        <>
+          <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <CompareChart title="Revenue by month" what="Sales in each month" rows={byMonth} format={short}
+              axisFormat={(n) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : short(n))}
+              tip={(iso) => monthLabel(iso, { month: 'long' })} xLabel={(iso) => monthLabel(iso, { month: 'short' })}
+              series={yearLines.map((y) => ({ ...y, pick: (r) => r.revenue[y.k] }))} />
+            <CompareChart title="Gross margin by month" what="Sales minus direct costs, not including labor, in each month" rows={byMonth} format={short}
+              axisFormat={(n) => (Math.abs(n) >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : short(n))}
+              tip={(iso) => monthLabel(iso, { month: 'long' })} xLabel={(iso) => monthLabel(iso, { month: 'short' })}
+              series={yearLines.map((y) => ({ ...y, pick: (r) => r.grossMargin[y.k] }))} />
+          </section>
+          <section className="mt-4 overflow-x-auto rounded-2xl bg-white shadow-card">
+            <table className="w-full border-collapse" style={{ minWidth: `${260 + yearLines.length * 250}px` }}>
+              <thead>
+                <tr>
+                  <th />
+                  <th colSpan={yearLines.length} scope="colgroup" className="border-b border-line px-3 pt-3 pb-1 text-right text-[13px] font-bold uppercase tracking-wide text-ember">Revenue</th>
+                  <th colSpan={yearLines.length} scope="colgroup" className="border-b border-l border-line px-3 pt-3 pb-1 text-right text-[13px] font-bold uppercase tracking-wide text-ember">Gross margin</th>
+                </tr>
+                <tr className="border-b border-line">
+                  <Th left>Month</Th>
+                  {yearLines.map((y) => <Th key={`r${y.k}`}>{y.label}</Th>)}
+                  {yearLines.map((y) => <Th key={`g${y.k}`}>{y.label}</Th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {byMonth.map((r, i) => (
+                  <tr key={r.month} className={i ? 'border-t border-line' : ''}>
+                    <th scope="row" className="whitespace-nowrap px-3 py-2 text-left text-[15px] font-bold text-navy">{monthLabel(r.month, { month: 'long' })}</th>
+                    {yearLines.map((y) => <Td key={`r${y.k}`} strong={y.k === 0}>{show(r.revenue[y.k], usd)}</Td>)}
+                    {yearLines.map((y) => <Td key={`g${y.k}`} strong={y.k === 0}>{show(r.grossMargin[y.k], usd)}</Td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </>
+      )}
 
-      <SectionHead title="Each one against a year earlier" note="Rolling 12 months, year over year" />
+      <SectionHead title="12-month totals" note="The 12 months ending each month, against the same 12 months a year earlier" />
       <div className="mb-4"><Legend /></div>
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <TrendChart title="Revenue" what="Sales for the 12 months" rows={rows} pick={(r) => r.revenue} format={short} />
+        <TrendChart title="Revenue" what="Total sales for the 12 months ending each month" rows={rows} pick={(r) => r.revenue} format={short} />
         <TrendChart title="Gross margin" what="Sales minus direct costs, not including labor" rows={rows} pick={(r) => r.grossMargin} format={short} />
       </section>
 

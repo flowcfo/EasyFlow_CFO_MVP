@@ -70,3 +70,26 @@ test('a brand-new workbook reads as empty, not as an error', () => {
   assert.equal(t.months.length, 0);
   assert.equal(t.years.length, 0);
 });
+
+test('HVAC sample: each month on its own, from the first month with sales through the closed month', () => {
+  const { monthly } = buildTrends(ranges);
+  assert.equal(monthly.length, 36);
+  assert.equal(monthly[0].month, '2023-11-01');
+  assert.equal(monthly[35].month, '2026-10-01');
+  assert.equal(monthly[35].revenue, 368400);                      // October 2026 on INPUT
+  assert.equal(monthly[24].revenue, 368000);                      // November 2025
+  // the last 12 months add up to the rolling 12 on the TRENDS tab: $5,000,000 and $3,100,000
+  assert.ok(near(monthly.slice(-12).reduce((t, m) => t + m.revenue, 0), 5000000));
+  assert.ok(near(monthly.slice(-12).reduce((t, m) => t + m.grossMargin, 0), 3100000));
+  // and the 12 before them to the year earlier: $4,850,000 and $3,090,000
+  assert.ok(near(monthly.slice(12, 24).reduce((t, m) => t + m.revenue, 0), 4850000));
+  assert.ok(near(monthly.slice(12, 24).reduce((t, m) => t + m.grossMargin, 0), 3090000));
+});
+
+test('months after the closed month are left out', () => {
+  const earlier = JSON.parse(JSON.stringify(ranges));
+  earlier.rolling[0][0] = 46204;                                  // July 1, 2026
+  const { monthly } = buildTrends(earlier);
+  assert.equal(monthly[monthly.length - 1].month, '2026-07-01');
+  assert.equal(monthly.length, 33);
+});

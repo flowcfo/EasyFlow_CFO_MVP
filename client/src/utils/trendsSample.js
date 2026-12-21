@@ -40,8 +40,18 @@ function step(k) {
   };
 }
 
+// Each month's own sales and gross margin for three years: a seasonal business growing about 9% a year.
+const SEASON = [0.066, 0.062, 0.058, 0.064, 0.078, 0.09, 0.098, 0.104, 0.102, 0.098, 0.094, 0.086];
+const monthly = Array.from({ length: 36 }, (_, i) => {
+  const d = new Date(Date.UTC(START[0] - 1, START[1] - 1 + i, 1));
+  const year = Math.floor(i / 12);
+  const revenue = Math.round((2620000 * 1.09 ** year * SEASON[i % 12]) / 100) * 100;
+  return { month: d.toISOString().slice(0, 10), revenue, grossMargin: Math.round(revenue * (0.6 + 0.008 * year)) };
+});
+
 export const SAMPLE_TRENDS = {
   isSample: true,
+  monthly,
   businessName: 'Sample Company',
   closedThrough: months[23].month,
   months,
