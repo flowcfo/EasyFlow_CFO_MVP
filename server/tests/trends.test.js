@@ -133,3 +133,16 @@ test('a workbook from before the ten-year change (plan year in column G) still r
   assert.equal(t.monthly[35].profit, null);                        // that saved read has no profit rows: the chart says so
   assert.equal(t.monthly[35].laborRatio, null);
 });
+
+// Ten years of history (Dec 21, 2026). Fixture: the same HVAC sample with seven earlier years in front of it.
+test('ten years of history: 120 months, ten fiscal years and the plan, and the last 12 months are unchanged', () => {
+  const ten = JSON.parse(readFileSync(new URL('./fixtures/northfield-trends-ranges-10yr.json', import.meta.url), 'utf8'));
+  const t = buildTrends(ten);
+  assert.equal(t.monthly.length, 120);
+  assert.equal(t.monthly[0].month, '2016-11-01');
+  assert.equal(t.monthly[119].month, '2026-10-01');
+  assert.deepEqual(t.monthly.slice(-12), buildTrends(ranges).monthly.slice(-12));
+  assert.equal(t.years.length, 11);
+  assert.deepEqual(t.years.map((y) => y.isPlan), [...Array(10).fill(false), true]);
+  assert.ok(near(t.years[9].revenue, 5000000) && near(t.years[0].revenue, 2350000, 200));
+});
