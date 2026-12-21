@@ -17,7 +17,7 @@ export const CASH_RANGES = {
   rolling: { sheet: 'ROLLING_12', address: 'B2:B25' },           // B2 closed month, B24 monthly operating cost
   balance: { sheet: 'BALANCE_SHEET', address: 'B4:B27' },        // cash, line of credit, deposits, usable cash, target
   cover: { sheet: 'WHATS_MY_NUMBER', address: 'B14:B15' },       // months of operating cost covered, status
-  cashFlow: { sheet: 'CASH_FLOW', address: 'A9:AA45' },          // months, operating cash, draws, the Roadmap rows
+  cashFlow: { sheet: 'CASH_FLOW', address: 'A9:AA49' },          // months, cash produced, draws, the Roadmap rows
   paid: { sheet: 'GET_PAID_FASTER', address: 'B7:D78' },         // receivables, aging, DSO, what faster collection frees
   debt: { sheet: 'DEBT_SCHEDULE', address: 'B12:D30' },          // loans listed, yearly payments, coverage
 };
@@ -49,17 +49,23 @@ export function buildCash(v) {
   };
 
   // ---- 2. the Roadmap: one block for the last 12 months (columns B..M, total N), one for the plan year (O..Z, total AA)
+  // Workbooks built from Dec 21, 2026 put the owner last: row 15 adds back the market wage not paid as salary,
+  // row 44 is everything left for the owner, and row 49 is how much of that unpaid wage it covered. Older
+  // workbooks have no row 15: there the wage was treated as already paid and row 44 was distributions only.
+  const ownerLast = text(cf('A15')) !== '';
   const block = (firstCol, totalCol) => {
     const months = [];
     for (let c = firstCol; c < firstCol + 12; c += 1) {
       const L = colLetter(c);
       const month = excelDateToIso(cf(`${L}9`));
-      if (month) months.push({ month, operatingCash: num(cf(`${L}14`)) });
+      if (month) months.push({ month, operatingCash: num(cf(`${L}14`)) + (ownerLast ? num(cf(`${L}15`)) : 0) });
     }
     const T = colLetter(totalCol);
     return {
       months,
-      operatingCash: num(cf(`${T}14`)),
+      operatingCash: num(cf(`${T}14`)) + (ownerLast ? num(cf(`${T}15`)) : 0),
+      unpaidWage: ownerLast ? num(cf(`${T}15`)) : 0,
+      wageCovered: ownerLast ? num(cf(`${T}49`)) : 0,
       tax: num(cf(`${T}41`)),
       debt: num(cf(`${T}42`)),
       cushion: num(cf(`${T}43`)),
@@ -70,6 +76,7 @@ export function buildCash(v) {
   const last12 = { ...block(2, 14), ownerDrawsTaken: num(cf('N22')) };
   const plan = block(15, 27);
   const roadmap = {
+    ownerLast,
     last12,
     plan,
     ownerMarketWage: num(as('B10')),

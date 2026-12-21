@@ -9,129 +9,134 @@
   "lineOfCredit": 80000,
   "customerDeposits": 180000,
   "usable": 158000,
-  "target": 488666.6666666656,
-  "gap": 330666.6666666656,
+  "target": 488666.6666666667,
+  "gap": 330666.6666666667,
   "targetMonths": 2,
-  "monthsCovered": 0.6466575716234666,
-  "monthlyOperatingCost": 244333.3333333328,
+  "monthsCovered": 0.6466575716234652,
+  "monthlyOperatingCost": 244333.33333333334,
   "status": "Underfunded"
  },
  "roadmap": {
+  "ownerLast": true,
   "last12": {
    "months": [
     {
      "month": "2025-11-01",
-     "operatingCash": 2334.3333333334886
+     "operatingCash": 13751.000000000038
     },
     {
      "month": "2025-12-01",
-     "operatingCash": 19158.333333333605
+     "operatingCash": 30575.000000000036
     },
     {
      "month": "2026-01-01",
-     "operatingCash": 24289.33333333413
+     "operatingCash": 35706.00000000004
     },
     {
      "month": "2026-02-01",
-     "operatingCash": -5005.666666666279
+     "operatingCash": 6411.000000000038
     },
     {
      "month": "2026-03-01",
-     "operatingCash": -34550.66666666628
+     "operatingCash": -23133.999999999964
     },
     {
      "month": "2026-04-01",
-     "operatingCash": -22114.66666666628
+     "operatingCash": -10697.999999999962
     },
     {
      "month": "2026-05-01",
-     "operatingCash": 7838.333333334245
+     "operatingCash": 19255.000000000036
     },
     {
      "month": "2026-06-01",
-     "operatingCash": 42086.33333333349
+     "operatingCash": 53503.00000000004
     },
     {
      "month": "2026-07-01",
-     "operatingCash": 69039.33333333419
+     "operatingCash": 80455.99999999993
     },
     {
      "month": "2026-08-01",
-     "operatingCash": 59089.33333333413
+     "operatingCash": 70505.99999999993
     },
     {
      "month": "2026-09-01",
-     "operatingCash": 16459.333333334187
+     "operatingCash": 27876.000000000036
     },
     {
      "month": "2026-10-01",
-     "operatingCash": -10623.666666666279
+     "operatingCash": 793.0000000000382
     }
    ],
-   "operatingCash": 168000.00000000652,
-   "tax": 127490.13333333541,
+   "operatingCash": 305000,
+   "unpaidWage": 137000.00000000003,
+   "wageCovered": 0,
+   "tax": 287952.20000000007,
    "debt": 0,
-   "cushion": 51133.53333333721,
+   "cushion": 17047.800000000163,
    "distributions": 0,
-   "holeLeft": 10623.666666666279,
+   "holeLeft": 0,
    "ownerDrawsTaken": 250000
   },
   "plan": {
    "months": [
     {
      "month": "2026-11-01",
-     "operatingCash": 16802.41667171812
+     "operatingCash": 28462.45761145754
     },
     {
      "month": "2026-12-01",
-     "operatingCash": 34218.97747344809
+     "operatingCash": 45900.76114576116
     },
     {
      "month": "2027-01-01",
-     "operatingCash": 39660.8901428699
+     "operatingCash": 51356.16863016858
     },
     {
      "month": "2027-02-01",
-     "operatingCash": 9615.853148354043
+     "operatingCash": 21225.991914991908
     },
     {
      "month": "2027-03-01",
-     "operatingCash": -20463.298213415663
+     "operatingCash": -8864.288750288795
     },
     {
      "month": "2027-04-01",
-     "operatingCash": -7998.055700203753
+     "operatingCash": 3606.222684222661
     },
     {
      "month": "2027-05-01",
-     "operatingCash": 22858.493357411877
+     "operatingCash": 34497.93370293364
     },
     {
      "month": "2027-06-01",
-     "operatingCash": 58291.61496087094
+     "operatingCash": 69974.54077154082
     },
     {
      "month": "2027-07-01",
-     "operatingCash": 86148.23946962983
+     "operatingCash": 97866.2517902518
     },
     {
      "month": "2027-08-01",
-     "operatingCash": 75664.06621927983
+     "operatingCash": 87370.97112497115
     },
     {
      "month": "2027-09-01",
-     "operatingCash": 31654.775375175755
+     "operatingCash": 43326.00231000226
     },
     {
      "month": "2027-10-01",
-     "operatingCash": 3726.8844054921065
+     "operatingCash": 15373.314160314078
     }
    ],
-   "operatingCash": 350180.8573106313,
-   "tax": 192650.28755889804,
+   "operatingCash": 490096.3270963263,
+   "unpaidWage": 137000.00000000003,
+   "wageCovered": 0,
+   "tax": 302532.5141603141,
    "debt": 0,
-   "cushion": 105454.50850726807,
-   "distributions": 41452.39457779874,
+   "cushion": 187563.81293601272,
+   "distributions": 0,
    "holeLeft": 0
   },
   "ownerMarketWage": 137000,
