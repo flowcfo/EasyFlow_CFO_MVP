@@ -4,11 +4,13 @@ import { useGamePlan } from '../hooks/useGamePlan.js';
 import { WorkbookIcon } from '../components/Icons.jsx';
 
 // ---------- formatting ----------
-const usd = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+// a loss reads -$21,110, never $-21,110
+const usd = (n) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`;
 function short(n) {
   const a = Math.abs(n);
-  if (a >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  if (a >= 1e3) return `$${Math.round(n / 1e3)}K`;
+  const sign = n < 0 ? '-' : '';
+  if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
+  if (a >= 1e3) return `${sign}$${Math.round(a / 1e3)}K`;
   return usd(n);
 }
 const pct = (n, d = 0) => `${(n * 100).toFixed(d)}%`;
@@ -170,7 +172,9 @@ export default function GamePlan() {
           </p>
           <h1 className="mb-3 mt-2.5 font-heading text-[28px] font-extrabold leading-[34px] tracking-[-0.01em] text-white sm:text-4xl sm:leading-[44px]">
             Pay yourself {usd(ownerPay.target)}.{' '}
-            <em className="amber-text">Keep {usd(pretaxProfit.target)} in profit.</em>
+            {pretaxProfit.target < 0
+              ? <em className="amber-text">This plan loses {usd(-pretaxProfit.target)}.</em>
+              : <em className="amber-text">Keep {usd(pretaxProfit.target)} in profit.</em>}
           </h1>
           <p className="text-lg text-pale">Hit these four numbers and stay inside the three guardrails. Everything else follows.</p>
         </div>
