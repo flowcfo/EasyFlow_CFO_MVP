@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useGamePlan } from '../hooks/useGamePlan.js';
 import { WorkbookIcon } from '../components/Icons.jsx';
@@ -88,13 +89,13 @@ function Guardrail({ g }) {
   );
 }
 
-function MonthChart({ months, closedThrough }) {
-  const max = Math.max(...months.map((m) => Math.max(m.target, m.actual || 0)));
+function MonthChart({ months, closedThrough, what }) {
+  const max = Math.max(1, ...months.map((m) => Math.max(m.target, m.actual || 0)));
   const nextIdx = months.findIndex((m) => m.month > closedThrough);
   return (
     <section className="rounded-2xl bg-white p-6 shadow-card">
       <div className="grid h-[180px] grid-cols-12 items-end gap-1 sm:gap-2.5" role="img"
-           aria-label="Monthly revenue targets with actuals for closed months">
+           aria-label={`Monthly ${what} targets with actuals for closed months`}>
         {months.map((m, i) => (
           <div key={m.month} className="flex h-full flex-col items-center justify-end gap-2">
             <div className="relative flex h-[150px] w-full max-w-[34px] items-end">
@@ -125,9 +126,15 @@ export default function GamePlan() {
   const { clientId } = useParams();
   const base = clientId ? `/partner/client/${clientId}` : '/app';
   const { plan, loading, notice, readAt } = useGamePlan(clientId);
-  const { revenue, pretaxProfit, ownerPay, coreCapital } = plan.targets;
+  const { revenue, pretaxProfit, ownerPay } = plan.targets;
+  // a workbook read saved before gross margin was added has none yet: the card and the chart then say so
+  const grossMargin = plan.targets.grossMargin || null;
+  const hasGm = plan.months.some((m) => m.gmTarget > 0);
+  const [chartOf, setChartOf] = useState('grossMargin');
+  const showGm = chartOf === 'grossMargin' && hasGm;
+  const chartMonths = showGm ? plan.months.map((m) => ({ month: m.month, target: m.gmTarget, actual: m.gmActual ?? null })) : plan.months;
 
-  const lastClosed = [...plan.months].reverse().find((m) => m.actual != null);
+  const lastClosed = [...chartMonths].reverse().find((m) => m.actual != null);
   const missedBy = lastClosed ? lastClosed.target - lastClosed.actual : 0;
   const nextMonth = plan.months.find((m) => m.month > plan.closedThrough);
 
@@ -170,6 +177,7 @@ export default function GamePlan() {
         <dl className="rounded-2xl border border-white/15 bg-ink/55 px-5 py-4">
           {[
             ['Revenue target', usd(revenue.target)],
+            ...(grossMargin ? [['Gross margin target', `${usd(grossMargin.target)} (${pct(grossMargin.targetPct)})`]] : []),
             ['Pretax profit target', `${usd(pretaxProfit.target)} (${pct(pretaxProfit.targetPct)})`],
             ['Your pay', usd(ownerPay.target)],
           ].map(([k, v], i) => (
@@ -188,6 +196,12 @@ export default function GamePlan() {
           progress={share(revenue.current, revenue.target)}
           footLeft={<>Last 12 months <b className="text-navy">{short(revenue.current)}</b></>}
           footRight={pct(share(revenue.current, revenue.target))} />
+        {grossMargin && (
+          <TargetCard label="Gross margin" big={short(grossMargin.target)} sub={`${pct(grossMargin.targetPct)} of revenue`}
+            progress={share(grossMargin.current, grossMargin.target)}
+            footLeft={<>Last 12 months <b className="text-navy">{short(grossMargin.current)}</b></>}
+            footRight={pct(share(grossMargin.current, grossMargin.target))} />
+        )}
         <TargetCard isKey label="Pretax profit" big={short(pretaxProfit.target)} sub={`${pct(pretaxProfit.targetPct)} of revenue`}
           progress={share(pretaxProfit.current, pretaxProfit.target)}
           footLeft={<>Last 12 months <b className="text-navy">{short(pretaxProfit.current)} ({pct(pretaxProfit.currentPct, 1)})</b></>}
@@ -196,10 +210,6 @@ export default function GamePlan() {
           progress={share(ownerPay.current, ownerPay.target)}
           footLeft={<>Paying now <b className="text-navy">{short(ownerPay.current)}</b></>}
           footRight={pct(share(ownerPay.current, ownerPay.target))} />
-        <TargetCard label="Cash cushion" big={short(coreCapital.target)} sub={`${coreCapital.months} months of operating costs`}
-          progress={share(coreCapital.current, coreCapital.target)}
-          footLeft={<>In the bank <b className="text-navy">{short(coreCapital.current)}</b></>}
-          footRight={pct(share(coreCapital.current, coreCapital.target))} />
       </section>
 
       {/* Guardrails */}
@@ -209,8 +219,18 @@ export default function GamePlan() {
       </section>
 
       {/* Month by month */}
-      <SectionHead title="Month by month" note="Revenue target each month, with your actual for months closed" />
-      <MonthChart months={plan.months} closedThrough={plan.closedThrough} />
+      <SectionHead title="Month by month" note={`${showGm ? 'Gross margin' : 'Revenue'} target each month, with your actual for months closed`} />
+      {hasGm && (
+        <div className="mb-3 inline-flex rounded-xl bg-white p-1 shadow-card" role="group" aria-label="Show the months as">
+          {[['grossMargin', 'Gross margin'], ['revenue', 'Revenue']].map(([key, label]) => (
+            <button key={key} type="button" onClick={() => setChartOf(key)} aria-pressed={chartOf === key}
+              className={`rounded-[9px] px-4 py-1.5 text-[15px] font-semibold ${chartOf === key ? 'bg-navy text-white' : 'text-navy hover:bg-offwhite'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <MonthChart months={chartMonths} closedThrough={plan.closedThrough} what={showGm ? 'gross margin' : 'revenue'} />
 
       {/* Gaps + next step */}
       <SectionHead title="Getting from here to target" note="What stands between you and the plan" />

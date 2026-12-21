@@ -3,8 +3,9 @@
  *
  * Excel is the master: this only picks cells. TRENDS holds the last 24 months, each with its rolling 12 months
  * and the same 12 months a year earlier (a blank cell means that year is not complete on INPUT). YEARLY holds
- * whole fiscal years, and INPUT holds each month's own revenue and gross margin. Nothing is added up or
- * divided here.
+ * whole fiscal years, and INPUT holds each month's own figures (revenue, gross margin, profit and the ratios,
+ * each on its own row). Nothing is added up here. The one division: a workbook from before INPUT had its
+ * profit to gross margin row (row 57, added Dec 21, 2026) gets that month's profit over its gross margin.
  */
 import { num, text, excelDateToIso, reader } from './cells.js';
 
@@ -13,8 +14,14 @@ export const TRENDS_RANGES = {
   rolling: { sheet: 'ROLLING_12', address: 'B2:B2' },           // closed month
   plan: { sheet: 'PROFIT_TARGET', address: 'B8:B8' },           // labor ratio in this year's plan
   trends: { sheet: 'TRENDS', address: 'A6:V29' },               // 24 months of rolling 12, year over year
-  yearly: { sheet: 'YEARLY', address: 'A3:G17' },               // fiscal years B:F, plan year G
-  input: { sheet: 'INPUT', address: 'B3:BI19' },                // every month on the workbook: row 3 month, 10 revenue, 19 gross margin
+  yearly: { sheet: 'YEARLY', address: 'A3:L17' },               // fiscal years, then the plan year (column L; G on a 5-year workbook)
+  input: { sheet: 'INPUT', address: 'B3:DQ57' },                // every month on the workbook, one column each (rows listed in INPUT_ROWS)
+};
+
+// INPUT rows, by what they hold. A ratio is left blank in a month where its bottom number is zero.
+const INPUT_ROWS = {
+  month: 3, revenue: 10, grossMargin: 19, directLabor: 27, laborRatio: 28, marketing: 37, marketingRatio: 38,
+  managementPay: 51, managementRatio: 53, profit: 55, profitToRevenue: 56, profitToGrossMargin: 57,
 };
 
 const val = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);   // a blank cell stays blank
@@ -49,14 +56,14 @@ export function buildTrends(v) {
     months.push(row);
   }
 
-  // Fiscal years with sales, oldest first, then the plan year (YEARLY column G).
+  // Fiscal years with sales, oldest first, then the plan year (its heading starts with "Plan").
   const years = [];
-  for (const col of ['B', 'C', 'D', 'E', 'F', 'G']) {
+  for (const col of ['B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']) {
     const revenue = num(yr(`${col}4`));
     if (revenue <= 0) continue;
     years.push({
       label: text(yr(`${col}3`)),
-      isPlan: col === 'G',
+      isPlan: text(yr(`${col}3`)).startsWith('Plan'),
       revenue,
       grossMargin: num(yr(`${col}6`)),
       grossMarginPct: num(yr(`${col}7`)),
@@ -67,15 +74,31 @@ export function buildTrends(v) {
     });
   }
 
-  // Each month's own revenue and gross margin, from the first month with sales through the closed month.
+  // Each month's own figures, from the first month with sales through the closed month.
   const closed = excelDateToIso(v.rolling?.[0]?.[0]);
-  const [dates = [], , , , , , , revenueRow = [], , , , , , , , , grossMarginRow = []] = v.input || [];
+  const line = (key) => v.input?.[INPUT_ROWS[key] - 3] || [];
   const monthly = [];
-  dates.forEach((serial, i) => {
+  line('month').forEach((serial, i) => {
     const month = excelDateToIso(serial);
     if (!month || (closed && month > closed)) return;
-    if (!monthly.length && num(revenueRow[i]) === 0) return;          // history starts at the first month with sales
-    monthly.push({ month, revenue: num(revenueRow[i]), grossMargin: num(grossMarginRow[i]) });
+    const at = (key) => num(line(key)[i]);
+    const revenue = at('revenue');
+    if (!monthly.length && revenue === 0) return;                    // history starts at the first month with sales
+    const grossMargin = at('grossMargin');
+    const profit = val(line('profit')[i]);
+    const over = (key, bottom) => (bottom !== 0 && val(line(key)[i]) != null ? at(key) : null);
+    const stored = val(line('profitToGrossMargin')[i]);
+    monthly.push({
+      month,
+      revenue,
+      grossMargin,
+      profit,
+      profitToRevenue: profit == null ? null : over('profitToRevenue', revenue),
+      profitToGrossMargin: profit == null || grossMargin === 0 ? null : (stored != null ? stored : profit / grossMargin),
+      laborRatio: over('laborRatio', at('directLabor')),
+      marketingRatio: over('marketingRatio', at('marketing')),
+      managementRatio: over('managementRatio', at('managementPay')),
+    });
   });
 
   return {

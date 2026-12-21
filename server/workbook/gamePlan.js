@@ -17,7 +17,7 @@ export const GAME_PLAN_RANGES = {
   assumptions: { sheet: 'ASSUMPTIONS', address: 'B3:B37' },     // B3 business name, B37 cash reserve months
   rolling: { sheet: 'ROLLING_12', address: 'B2:B18' },          // B2 closed month, B18 pretax %
   gamePlan: { sheet: 'GAME_PLAN', address: 'A6:N47' },          // targets, ratios, months, gaps
-  input: { sheet: 'INPUT', address: 'B3:AW10' },                // row 3 months, row 10 revenue
+  input: { sheet: 'INPUT', address: 'B3:DQ19' },                // row 3 months, row 10 revenue, row 19 gross margin
   path: { sheet: 'PROFIT_TARGET', address: 'B53:C57' },         // labor ratio for floor / target, pace note
 };
 
@@ -35,6 +35,7 @@ export function buildGamePlan(v) {
   const pt = (a) => cellAt(v.path, 'B53', a);
 
   const revenue = { target: num(gp('B10')), current: num(gp('D10')) };
+  const grossMargin = { target: num(gp('B11')), current: num(gp('D11')), targetPct: num(gp('C11')) };
   const pretaxTarget = num(gp('B16'));
   const pretaxProfit = {
     target: pretaxTarget,
@@ -47,13 +48,17 @@ export function buildGamePlan(v) {
 
   const closedThrough = excelDateToIso(r12('B2'));
 
-  // Revenue actually booked, by month, from INPUT (row 3 = months, row 10 = total revenue).
+  // What each month actually brought in, from INPUT (row 3 = months, row 10 = total revenue, row 19 = gross margin).
   const actualByMonth = new Map();
+  const gmByMonth = new Map();
   const inputMonths = v.input?.[0] || [];
   const inputRevenue = v.input?.[7] || [];
+  const inputGrossMargin = v.input?.[16];
   inputMonths.forEach((serial, i) => {
     const iso = excelDateToIso(serial);
-    if (iso) actualByMonth.set(iso, num(inputRevenue[i]));
+    if (!iso) return;
+    actualByMonth.set(iso, num(inputRevenue[i]));
+    if (inputGrossMargin) gmByMonth.set(iso, num(inputGrossMargin[i]));
   });
 
   const months = [];
@@ -62,7 +67,13 @@ export function buildGamePlan(v) {
     const month = excelDateToIso(gp(`${col}27`));
     if (!month) continue;
     const closed = closedThrough && month <= closedThrough;
-    months.push({ month, target: num(gp(`${col}29`)), actual: closed && actualByMonth.has(month) ? actualByMonth.get(month) : null });
+    months.push({
+      month,
+      target: num(gp(`${col}29`)),
+      actual: closed && actualByMonth.has(month) ? actualByMonth.get(month) : null,
+      gmTarget: num(gp(`${col}30`)),
+      gmActual: closed && gmByMonth.has(month) ? gmByMonth.get(month) : null,
+    });
   }
 
   const lprPlan = num(gp('B21'));
@@ -124,7 +135,7 @@ export function buildGamePlan(v) {
     planStart: excelDateToIso(gp('B6')),
     planEnd: excelDateToIso(gp('B7')),
     closedThrough,
-    targets: { revenue, pretaxProfit, ownerPay, coreCapital },
+    targets: { revenue, grossMargin, pretaxProfit, ownerPay, coreCapital },
     guardrails,
     months,
     gaps,

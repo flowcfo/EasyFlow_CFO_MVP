@@ -40,13 +40,31 @@ function step(k) {
   };
 }
 
-// Each month's own sales and gross margin for three years: a seasonal business growing about 9% a year.
+// Each month's own figures for three years: a seasonal business growing about 9% a year. Pay and overhead are
+// steady month to month, so the slow months lose money and the busy months make it, the way a real year runs.
 const SEASON = [0.066, 0.062, 0.058, 0.064, 0.078, 0.09, 0.098, 0.104, 0.102, 0.098, 0.094, 0.086];
 const monthly = Array.from({ length: 36 }, (_, i) => {
   const d = new Date(Date.UTC(START[0] - 1, START[1] - 1 + i, 1));
   const year = Math.floor(i / 12);
-  const revenue = Math.round((2620000 * 1.09 ** year * SEASON[i % 12]) / 100) * 100;
-  return { month: d.toISOString().slice(0, 10), revenue, grossMargin: Math.round(revenue * (0.6 + 0.008 * year)) };
+  const annual = 2620000 * 1.09 ** year;
+  const revenue = Math.round((annual * SEASON[i % 12]) / 100) * 100;
+  const grossMargin = Math.round(revenue * (0.6 + 0.008 * year));
+  const directLabor = Math.round((annual * 0.3) / 12 * (0.8 + 2.4 * SEASON[i % 12]));     // crews flex a little with the season
+  const marketing = Math.round((annual * 0.06) / 12);
+  const managementPay = Math.round((annual * 0.13) / 12);
+  const otherCosts = Math.round((annual * (0.098 - 0.006 * year)) / 12);
+  const profit = grossMargin - directLabor - marketing - managementPay - otherCosts;
+  return {
+    month: d.toISOString().slice(0, 10),
+    revenue,
+    grossMargin,
+    profit,
+    profitToRevenue: profit / revenue,
+    profitToGrossMargin: profit / grossMargin,
+    laborRatio: grossMargin / directLabor,
+    marketingRatio: grossMargin / marketing,
+    managementRatio: (grossMargin - directLabor) / managementPay,
+  };
 });
 
 export const SAMPLE_TRENDS = {

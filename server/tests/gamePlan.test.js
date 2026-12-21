@@ -93,3 +93,38 @@ test('a brand-new workbook reads as empty, not as an error', () => {
   assert.equal(plan.months.length, 0);
   assert.equal(plan.targets.revenue.target, 0);
 });
+
+// Gross margin on the Game Plan (Dec 21, 2026). Fixture: the same HVAC sample in the Dec 21 workbook build.
+const dec21 = JSON.parse(readFileSync(new URL('./fixtures/northfield-game-plan-ranges-dec21.json', import.meta.url), 'utf8'));
+
+test('gross margin is one of the four targets: $3,100,000, 62% of revenue', () => {
+  const { grossMargin, revenue } = buildGamePlan(dec21).targets;
+  assert.ok(near(grossMargin.target, 3100000, 1));
+  assert.ok(near(grossMargin.current, 3100000, 1));
+  assert.ok(near(grossMargin.targetPct, 0.62, 1e-9));
+  assert.ok(near(revenue.target, 5000000, 1));
+});
+
+test('each plan month has a gross margin target, and they add to the year', () => {
+  const plan = buildGamePlan(dec21);
+  assert.equal(plan.months.length, 12);
+  assert.ok(near(plan.months.reduce((s, m) => s + m.gmTarget, 0), 3100000, 1));
+  assert.ok(plan.months.every((m) => m.gmActual === null));         // the plan year has not started
+});
+
+test('a month that is closed shows its actual gross margin from INPUT', () => {
+  const moved = JSON.parse(JSON.stringify(dec21));
+  const row27 = moved.gamePlan[27 - 6];
+  for (let c = 1; c <= 12; c += 1) row27[c] = moved.input[0][23 + c]; // INPUT months 25..36 = Nov 2025..Oct 2026
+  const plan = buildGamePlan(moved);
+  assert.ok(near(plan.months.reduce((s, m) => s + m.gmActual, 0), 3100000, 1));
+  assert.ok(near(plan.months.reduce((s, m) => s + m.actual, 0), 5000000, 1));
+});
+
+test('a workbook read without the gross margin row still shows revenue, with no gross margin actuals', () => {
+  const moved = JSON.parse(JSON.stringify(ranges));                   // the older fixture: INPUT rows 3 to 10 only
+  const row27 = moved.gamePlan[27 - 6];
+  for (let c = 1; c <= 12; c += 1) row27[c] = moved.input[0][23 + c];
+  const plan = buildGamePlan(moved);
+  assert.ok(plan.months.every((m) => m.actual > 0 && m.gmActual === null));
+});

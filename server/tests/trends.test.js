@@ -86,10 +86,50 @@ test('HVAC sample: each month on its own, from the first month with sales throug
   assert.ok(near(monthly.slice(12, 24).reduce((t, m) => t + m.grossMargin, 0), 3090000));
 });
 
+test('HVAC sample: each month also carries its own profit and ratios, picked from INPUT', () => {
+  const { monthly } = buildTrends(ranges);
+  const oct = monthly[35];
+  assert.ok(near(oct.profit, -10623.67, 0.01));                    // a slow month loses money: INPUT row 55
+  assert.ok(near(oct.profitToRevenue, oct.profit / oct.revenue, 1e-9));           // row 56
+  assert.ok(near(oct.profitToGrossMargin, oct.profit / oct.grossMargin, 1e-9));   // row 57
+  assert.ok(near(oct.laborRatio, 1.8021, 0.0001));                 // row 28
+  assert.ok(near(oct.marketingRatio, 29.7406, 0.0001));            // row 38
+  assert.ok(near(oct.managementRatio, 2.2089, 0.0001));            // row 53
+  // the 12 months of profit add up to the rolling 12 on the TRENDS tab: $168,000
+  assert.ok(near(monthly.slice(-12).reduce((t, m) => t + m.profit, 0), 168000));
+});
+
+test('a ratio is blank, not zero, in a month with nothing under it', () => {
+  const quiet = JSON.parse(JSON.stringify(ranges));
+  const last = 35;                                                 // October 2026 is the 36th month on INPUT
+  quiet.input[37 - 3][last] = 0;                                   // no marketing spend that month
+  quiet.input[38 - 3][last] = 0;                                   // the workbook shows 0 for the ratio
+  const oct = buildTrends(quiet).monthly[35];
+  assert.equal(oct.marketingRatio, null);
+  assert.ok(oct.laborRatio > 0);
+});
+
+test('a workbook from before the profit to gross margin row gets that month\'s profit over its gross margin', () => {
+  const older = JSON.parse(JSON.stringify(ranges));
+  older.input[57 - 3] = older.input[57 - 3].map(() => '');
+  const oct = buildTrends(older).monthly[35];
+  assert.ok(near(oct.profitToGrossMargin, oct.profit / oct.grossMargin, 1e-12));
+});
+
 test('months after the closed month are left out', () => {
   const earlier = JSON.parse(JSON.stringify(ranges));
   earlier.rolling[0][0] = 46204;                                  // July 1, 2026
   const { monthly } = buildTrends(earlier);
   assert.equal(monthly[monthly.length - 1].month, '2026-07-01');
   assert.equal(monthly.length, 33);
+});
+
+test('a workbook from before the ten-year change (plan year in column G) still reads its years and its plan', () => {
+  const older = JSON.parse(readFileSync(new URL('./fixtures/northfield-trends-ranges-5yr.json', import.meta.url), 'utf8'));
+  const t = buildTrends(older);
+  assert.deepEqual(t.years.map((y) => y.revenue), [4600000, 4850000, 5000000, 5000000]);
+  assert.deepEqual(t.years.map((y) => y.isPlan), [false, false, false, true]);
+  assert.equal(t.monthly.length, 36);
+  assert.equal(t.monthly[35].profit, null);                        // that saved read has no profit rows: the chart says so
+  assert.equal(t.monthly[35].laborRatio, null);
 });
