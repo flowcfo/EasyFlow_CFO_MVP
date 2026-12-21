@@ -68,6 +68,11 @@ export default function ClientCard({ client }) {
               Invite pending
             </span>
           )}
+          {client.no_login && (
+            <span className="flex-none rounded-full bg-offwhite px-3 py-1 text-sm font-bold text-navy ring-1 ring-inset ring-line" title="Only you see this client. They have no login.">
+              No login
+            </span>
+          )}
         </div>
         <div className="mt-4 flex items-end justify-between gap-3 text-sm text-slate">
           <span>Last update: <b className="text-navy">{lastActivity}</b></span>

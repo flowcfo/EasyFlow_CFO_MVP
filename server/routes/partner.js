@@ -5,7 +5,7 @@ import { partnerGuard, loadPartnerProfile, partnerClientAccess } from '../middle
 import { uploadLimiter } from '../middleware/rateLimiter.js';
 import { getPartnerDashboard, getPartnerAlerts } from '../partner/dashboard.js';
 import { getWhiteLabelConfig, updateWhiteLabelConfig } from '../partner/whitelabel.js';
-import { generateClientAccessToken, inviteClient, removeClient, resendClientInvite } from '../partner/clientAccess.js';
+import { generateClientAccessToken, inviteClient, addClientWithoutLogin, removeClient, resendClientInvite } from '../partner/clientAccess.js';
 import { generatePortfolioReport } from '../partner/portfolioReport.js';
 import { getPartnerAddons, activateAddon, deactivateAddon } from '../partner/addons.js';
 import {
@@ -119,13 +119,36 @@ router.post('/clients/invite', async (req, res, next) => {
   }
 });
 
+// Add a client with no login: only the CFO sees them, and nothing is emailed to anyone.
+router.post('/clients/no-login', async (req, res, next) => {
+  try {
+    const { client_name, business_name } = req.body || {};
+    if (!String(client_name || '').trim() && !String(business_name || '').trim()) {
+      return res.status(400).json({ error: 'A client name or a business name is required.' });
+    }
+    const { data: currentClients } = await supabaseAdmin
+      .from('partner_clients')
+      .select('id')
+      .eq('partner_id', req.partner.id);
+    if ((currentClients?.length || 0) >= req.partner.client_seat_limit) {
+      return res.status(403).json({
+        error: 'Seat limit reached',
+        message: `Your ${req.partner.plan} plan allows ${req.partner.client_seat_limit} clients. Upgrade or add seats at $25/month each.`,
+      });
+    }
+    res.json(await addClientWithoutLogin(req.partner.id, { client_name, business_name }));
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Resend a client's invite (links expire). Body { mode: 'email' | 'link' }.
 router.post('/clients/:id/invite-link', async (req, res, next) => {
   try {
     const result = await resendClientInvite(req.partner.id, req.params.id, req.body?.mode);
     res.json(result);
   } catch (err) {
-    if (err.status === 404) return res.status(404).json({ error: err.message });
+    if (err.status === 404 || err.status === 400) return res.status(err.status).json({ error: err.message });
     next(err);
   }
 });
