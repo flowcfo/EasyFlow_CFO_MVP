@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '../db/supabase.js';
 import { getPartnerWorkbooks, publicWorkbook } from '../workbook/clientWorkbooks.js';
+import { isNoLoginEmail } from './clientAccess.js';
 
 export async function getPartnerDashboard(partnerId) {
   const { data: clients, error: clientsErr } = await supabaseAdmin
@@ -11,6 +12,11 @@ export async function getPartnerDashboard(partnerId) {
   if (clientsErr) throw clientsErr;
 
   const workbooks = await getPartnerWorkbooks(partnerId);
+  const ids = (clients || []).map((c) => c.client_user_id);
+  const { data: profiles } = ids.length
+    ? await supabaseAdmin.from('users').select('id, email').in('id', ids)
+    : { data: [] };
+  const noLogin = new Set((profiles || []).filter((p) => isNoLoginEmail(p.email)).map((p) => p.id));
   const clientCards = [];
   const tierDistribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   let totalScore = 0;
@@ -48,6 +54,7 @@ export async function getPartnerDashboard(partnerId) {
       client_name: client.client_name,
       business_name: client.business_name,
       status: client.status,
+      no_login: noLogin.has(client.client_user_id),
       profit_score: score,
       profit_tier: tier,
       current_streak: streak,

@@ -186,6 +186,44 @@ async function relinkProfile(oldId, newId, email) {
   await supabaseAdmin.from('users').delete().eq('id', oldId);
 }
 
+/**
+ * A client with no login: only their CFO sees them. The profile row gets an address that cannot receive
+ * mail (the .invalid ending is reserved for exactly that), so nothing can ever be sent to it, and no login
+ * is created. Everything else (workbook, Game Plan, Cash, Trends) keys off the profile id as usual.
+ */
+export const NO_LOGIN_DOMAIN = 'no-login.invalid';
+export const isNoLoginEmail = (email) => String(email || '').toLowerCase().endsWith(`@${NO_LOGIN_DOMAIN}`);
+
+export async function addClientWithoutLogin(partnerId, clientData, db = supabaseAdmin) {
+  const client_name = String(clientData.client_name || '').trim();
+  const business_name = String(clientData.business_name || '').trim() || null;
+  if (!client_name && !business_name) throw Object.assign(new Error('A client name or a business name is required.'), { status: 400 });
+
+  const id = crypto.randomUUID();
+  const { error: profileErr } = await db.from('users').insert({
+    id,
+    email: `client-${id}@${NO_LOGIN_DOMAIN}`,
+    full_name: client_name || business_name,
+    business_name,
+    user_type: 'client',
+    tier: 'harvest',
+    has_completed_onboarding: false,
+    managed_by_partner_id: partnerId,
+  });
+  if (profileErr) throw profileErr;
+
+  const { data, error } = await db
+    .from('partner_clients')
+    .insert({ partner_id: partnerId, client_user_id: id, client_name: client_name || business_name, business_name, status: 'active' })
+    .select()
+    .single();
+  if (error) {
+    await db.from('users').delete().eq('id', id);            // leave nothing half-made
+    throw error;
+  }
+  return { client_record: data, client_user_id: id, no_login: true };
+}
+
 export async function inviteClient(partnerId, inviteData) {
   const client_name = String(inviteData.client_name || '').trim();
   const business_name = String(inviteData.business_name || '').trim() || null;
@@ -271,6 +309,9 @@ export async function resendClientInvite(partnerId, clientRecordId, mode = 'emai
     .select('email')
     .eq('id', record.client_user_id)
     .single();
+  if (isNoLoginEmail(profile?.email)) {
+    throw Object.assign(new Error('This client has no login, so there is no invite to send.'), { status: 400 });
+  }
 
   const delivery = await deliverSetPassword(profile.email, {
     full_name: record.client_name,
@@ -302,6 +343,9 @@ export async function removeClient(partnerId, clientRecordId) {
       .from('users')
       .update({ user_type: 'owner', managed_by_partner_id: null })
       .eq('id', data.client_user_id);
+    // a client with no login has nobody behind the profile: take the profile out too
+    const { data: profile } = await supabaseAdmin.from('users').select('email').eq('id', data.client_user_id).maybeSingle();
+    if (isNoLoginEmail(profile?.email)) await supabaseAdmin.from('users').delete().eq('id', data.client_user_id);
   }
 
   return data;
