@@ -49,19 +49,19 @@ function Stat({ label, big, sub, status, good }) {
 }
 
 /** One year of the Cash Flow Roadmap: what the business produced, then where it goes, in order. */
-function RoadmapCard({ title, period, year, carriedIn = 0, drawsTaken, wageNote }) {
+function RoadmapCard({ title, period, year, carriedIn = 0, drawsTaken, wageNote, ownerLast }) {
   const rows = [
     ['1', 'Tax reserve', year.tax],
     ['2', 'Debt payments', year.debt],
     ['3', 'Cash cushion', year.cushion],
-    ['4', 'Left for you to take out', year.distributions],
+    ['4', ownerLast ? 'Left for you' : 'Left for you to take out', year.distributions],
   ];
   return (
     <article className="rounded-2xl bg-white p-[22px] shadow-card">
       <p className="eyebrow text-ember">{title}</p>
       <p className="text-[15px] text-slate">{period}</p>
       <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-line pb-3">
-        <p className="font-bold text-navy">Cash the business produced</p>
+        <p className="font-bold text-navy">{ownerLast ? 'Cash the business produced, before paying you' : 'Cash the business produced'}</p>
         <p className="whitespace-nowrap font-heading text-2xl font-extrabold text-navy">{usd(year.operatingCash)}</p>
       </div>
       {carriedIn > 0 && (
@@ -135,6 +135,18 @@ function MonthlyCash({ last12, plan }) {
       </div>
     </section>
   );
+}
+
+/** Owner-last workbooks: how much of the market wage not paid as salary the cash left over covers. */
+function wageLine(year, isPlan) {
+  if (!(year.unpaidWage > 0)) return 'You come last: after tax, debt and the cash cushion.';
+  const covered = Math.min(year.wageCovered || 0, year.unpaidWage);
+  const first = isPlan
+    ? `You come last. ${usd(year.unpaidWage)} of your market wage is not paid as salary, so it comes out of what is left.`
+    : `You come last. ${usd(year.unpaidWage)} of your market wage was not paid as salary, so it comes out of what is left.`;
+  if (covered >= year.unpaidWage - 1) return `${first} ${isPlan ? 'The plan covers all of it.' : 'What was left covered all of it.'}`;
+  if (covered <= 0) return `${first} ${isPlan ? 'On this plan, nothing is left for it yet.' : 'Nothing was left for it.'}`;
+  return `${first} ${isPlan ? 'The plan covers' : 'What was left covered'} ${usd(covered)} of it.`;
 }
 
 // ---------- screen ----------
@@ -225,15 +237,22 @@ export default function Cash() {
 
       {/* Roadmap */}
       <SectionHead title="Where the money goes" note="In this order, every month: tax, debt, cushion, then you" />
+      {roadmap.ownerLast && (
+        <p className="mb-4 text-[15px] text-slate">
+          Tax and debt come first each month, then the year's cash cushion amount. You are paid from what is left after that.
+        </p>
+      )}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RoadmapCard title="Last 12 months" period={first12 ? `${monthYear(first12)} to ${monthYear(cash.closedThrough || p.asOf)}` : ''}
-          year={roadmap.last12} drawsTaken={roadmap.last12.ownerDrawsTaken}
-          wageNote={wageGap > 0
+          year={roadmap.last12} drawsTaken={roadmap.last12.ownerDrawsTaken} ownerLast={roadmap.ownerLast}
+          wageNote={roadmap.ownerLast ? wageLine(roadmap.last12, false) : wageGap > 0
             ? `Your market wage of ${usd(roadmap.ownerMarketWage)} is counted as a cost before these numbers. ${usd(roadmap.ownerPayOnBooks)} of it was paid as salary.`
             : `Your market wage of ${usd(roadmap.ownerMarketWage)} is counted as a cost before these numbers.`} />
         <RoadmapCard title="The plan, next 12 months" period={firstPlan ? `${monthYear(firstPlan)} to ${monthYear(lastPlan)}` : ''}
-          year={roadmap.plan} carriedIn={roadmap.last12.holeLeft}
-          wageNote="If the year goes to plan. Each month only hands out what that month produced." />
+          year={roadmap.plan} carriedIn={roadmap.last12.holeLeft} ownerLast={roadmap.ownerLast}
+          wageNote={roadmap.ownerLast
+            ? `If the year goes to plan. ${wageLine(roadmap.plan, true)}`
+            : 'If the year goes to plan. Each month only hands out what that month produced.'} />
       </section>
       {!roadmap.taxReserveSet && (
         <p className="mt-3 rounded-xl bg-cream px-4 py-3 text-[15px] text-navy ring-1 ring-inset ring-[#F3E3D0]">
